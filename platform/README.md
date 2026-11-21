@@ -51,6 +51,35 @@ Protected (JWT `Authorization: Bearer`):
 WebSocket: `GET /api/ws/qr/:sessionId?token=<jwt>` mengirim `{type:'qr',data}`,
 `{type:'connected'}`, atau `{type:'error',message}`.
 
+## Ops CLI
+
+Untuk cek user/transaksi/session tanpa query SQL manual. Jalankan di server platform
+(membaca `DATABASE_URL` dari environment atau `platform/.env`):
+
+```bash
+npm run ops -- user budi@example.com
+npm run ops -- tx rexify-xxxxxxxx --midtrans
+npm run ops -- pending
+npm run ops -- bot <session-id>
+```
+
+`user` menampilkan plan, masa aktif, catatan diagnosis (mis. plan expired atau transaksi
+terakhir masih pending), dan 10 transaksi terakhir. `tx --midtrans` membandingkan status DB
+dengan status asli dari Midtrans. `pending` menampilkan transaksi pending 7 hari terakhir
+(`--days N` / `--all`).
+
+Satu perintah yang menulis DB adalah `activate` (tandai lunas + perpanjang plan). Selalu
+pratinjau dulu, lalu jalankan dengan `--yes`:
+
+```bash
+npm run ops -- activate rexify-xxxxxxxx --dry-run
+npm run ops -- activate rexify-xxxxxxxx --yes
+```
+
+`activate` hanya menerima transaksi berstatus `pending`, memakai durasi plan yang sama dengan
+webhook (30 hari), dan memperpanjang dari tanggal expired lama kalau masih aktif. Setiap aksi
+dicatat ke `platform/.ops-audit.log` (mode 600, sudah masuk `.gitignore` lewat `*.log`).
+
 ## Format error
 
 Semua respons error memakai bentuk `{ error: string, message: string }`:

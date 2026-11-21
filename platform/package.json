@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "migrate": "tsx --env-file-if-exists=.env src/migrate.ts",
+    "ops": "node scripts/ops.mjs",
     "catalog:refresh": "node --env-file-if-exists=.env scripts/refresh-catalog.mjs"
   },
   "dependencies": {
