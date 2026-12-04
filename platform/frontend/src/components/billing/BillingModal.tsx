@@ -84,7 +84,7 @@ export default function BillingModal({ plan, resume, onClose, onPaid }: BillingM
         onClose();
         return;
       }
-      setError(err instanceof ApiError ? err.message : 'Gagal membatalkan pembayaran');
+      setError(err instanceof ApiError ? err.message : 'Gagal membatalkan pembayaran. Coba lagi.');
       setState('failed');
     } finally {
       setCancelling(false);
@@ -125,7 +125,7 @@ export default function BillingModal({ plan, resume, onClose, onPaid }: BillingM
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : 'Gagal memulai pembayaran');
+        setError(err instanceof ApiError ? err.message : 'Gagal memulai pembayaran. Coba lagi.');
         setState('failed');
       });
 
@@ -157,7 +157,7 @@ export default function BillingModal({ plan, resume, onClose, onPaid }: BillingM
           return;
         }
         if (result.status === 'expired') {
-          setError('QR Code kadaluarsa, silakan coba lagi.');
+          setError('Kode QR sudah kedaluwarsa. Coba lagi.');
           setState('expired');
           return;
         }
@@ -248,7 +248,7 @@ export default function BillingModal({ plan, resume, onClose, onPaid }: BillingM
               <span className="qr-skeleton" aria-hidden="true" />
             </div>
             <p className="qr-modal__status" role="status">
-              Menyiapkan pembayaran...
+              Menyiapkan pembayaran…
             </p>
           </>
         )}
@@ -263,12 +263,12 @@ export default function BillingModal({ plan, resume, onClose, onPaid }: BillingM
               )}
             </div>
             <p className="qr-modal__status" role="status">
-              <span className="qr-modal__pulse" aria-hidden="true" /> Menunggu pembayaran...
+              <span className="qr-modal__pulse" aria-hidden="true" /> Menunggu pembayaran…
             </p>
             <p className="billing-modal__countdown mono">
-              QR kadaluarsa dalam {formatCountdown(remaining)}
+              Kode QR kedaluwarsa dalam {formatCountdown(remaining)}
             </p>
-            <p className="qr-modal__hint">Scan dengan GoPay, OVO, DANA, atau app QRIS lainnya.</p>
+            <p className="qr-modal__hint">Pindai dengan GoPay, OVO, DANA, atau aplikasi QRIS lainnya.</p>
           </>
         )}
 
@@ -278,7 +278,7 @@ export default function BillingModal({ plan, resume, onClose, onPaid }: BillingM
               Pembayaran berhasil
             </p>
             <p className="qr-modal__hint">
-              Plan {info.label} aktif. Halaman akan diperbarui otomatis.
+              Paket {info.label} aktif. Halaman akan diperbarui otomatis.
             </p>
           </>
         )}
@@ -297,7 +297,7 @@ export default function BillingModal({ plan, resume, onClose, onPaid }: BillingM
         {state === 'expired' && (
           <>
             <p className="billing-modal__state billing-modal__state--error" role="alert">
-              QR Code kadaluarsa, silakan coba lagi.
+              Kode QR sudah kedaluwarsa. Coba lagi.
             </p>
             <Button variant="secondary" size="sm" onClick={retry}>
               Coba lagi

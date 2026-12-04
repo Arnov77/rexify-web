@@ -53,7 +53,7 @@ export default function ForgotPassword() {
     } catch (err) {
       const cooldown = cooldownFromError(err);
       if (cooldown !== null) setSecondsLeft(cooldown);
-      setError(err instanceof ApiError ? err.message : 'Gagal mengirim kode reset');
+      setError(err instanceof ApiError ? err.message : 'Gagal mengirim kode reset. Coba lagi.');
     } finally {
       setSubmitting(false);
     }
@@ -76,7 +76,7 @@ export default function ForgotPassword() {
     setError(null);
 
     if (otp.length !== 6) {
-      setError('Kode reset harus 6 digit angka');
+      setError('Kode reset password harus 6 digit angka');
       return;
     }
     if (password.length < 8) {
@@ -84,7 +84,7 @@ export default function ForgotPassword() {
       return;
     }
     if (password !== confirm) {
-      setError('Konfirmasi password tidak sama');
+      setError('Konfirmasi password tidak cocok');
       return;
     }
 
@@ -96,7 +96,7 @@ export default function ForgotPassword() {
       });
       setStep('done');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal mengubah password');
+      setError(err instanceof ApiError ? err.message : 'Gagal mengubah password. Coba lagi.');
     } finally {
       setSubmitting(false);
     }
@@ -114,7 +114,7 @@ export default function ForgotPassword() {
           <>
             <h1 className="auth-title">Lupa password</h1>
             <p className="auth-subtitle">
-              Masukkan email akunmu, kami kirim kode 6 digit untuk reset password.
+              Masukkan email akunmu. Kami akan mengirim kode 6 digit untuk mengatur ulang password.
             </p>
 
             <form className="auth-form" onSubmit={handleEmailSubmit} noValidate>
@@ -136,7 +136,7 @@ export default function ForgotPassword() {
               )}
 
               <Button type="submit" size="lg" block loading={submitting}>
-                Kirim Kode
+                Kirim kode
               </Button>
             </form>
           </>
@@ -152,7 +152,7 @@ export default function ForgotPassword() {
             <form className="auth-form" onSubmit={handleResetSubmit} noValidate>
               <div className="field">
                 <label className="field__label" htmlFor="reset-otp">
-                  Kode reset
+                  Kode reset password
                 </label>
                 <input
                   id="reset-otp"
@@ -196,7 +196,7 @@ export default function ForgotPassword() {
               )}
 
               <Button type="submit" size="lg" block loading={submitting}>
-                Reset Password
+                Reset password
               </Button>
 
               <Button
@@ -216,9 +216,9 @@ export default function ForgotPassword() {
         {step === 'done' && (
           <>
             <h1 className="auth-title">Password berhasil diubah</h1>
-            <p className="auth-subtitle">Password berhasil diubah. Silakan login.</p>
+            <p className="auth-subtitle">Silakan masuk dengan password baru.</p>
             <Link className="btn btn--primary btn--lg btn--block" to="/login">
-              Ke halaman login
+              Ke halaman masuk
             </Link>
           </>
         )}

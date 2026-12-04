@@ -39,7 +39,7 @@ export default function Register() {
       // Akun baru belum verified: lanjut ke halaman OTP, bukan landing.
       navigate('/verify-email', { replace: true });
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : 'Gagal membuat akun, coba lagi');
+      setFormError(err instanceof ApiError ? err.message : 'Pendaftaran gagal. Coba lagi sebentar lagi.');
     } finally {
       setSubmitting(false);
     }

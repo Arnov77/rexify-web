@@ -39,7 +39,7 @@ interface SidebarProps {
 
 const SUBNAV_TABS: { key: SessionTab; label: string }[] = [
   { key: 'ai', label: 'AI' },
-  { key: 'plugin', label: 'Plugin' },
+  { key: 'plugin', label: 'Command' },
   { key: 'tampilan', label: 'Tampilan' },
   { key: 'settings', label: 'Pengaturan' },
 ];
@@ -92,7 +92,7 @@ export default function Sidebar({
 
       {/* Fitur bot (auto reply, plugin, pengaturan) ada di detail session, bukan nav global. */}
       <nav className="sidebar__nav" aria-label="Navigasi utama">
-        {!collapsed && <p className="sidebar__section">Main</p>}
+        {!collapsed && <p className="sidebar__section">Menu utama</p>}
         <NavLink
           to="/"
           end
@@ -107,11 +107,11 @@ export default function Sidebar({
         <NavLink
           to="/billing"
           className={({ isActive }) => (isActive ? 'nav-item nav-item--active' : 'nav-item')}
-          title={collapsed ? 'Billing' : undefined}
+          title={collapsed ? 'Langganan' : undefined}
           onClick={onNavigate}
         >
           <IconBilling />
-          {!collapsed && <span className="nav-item__label">Billing</span>}
+          {!collapsed && <span className="nav-item__label">Langganan</span>}
         </NavLink>
 
         <NavLink

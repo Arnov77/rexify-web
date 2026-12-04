@@ -17,7 +17,7 @@ export default function Privacy() {
         <p>
           Rexify dijalankan oleh {LEGAL_ENTITY}. Kami
           mengumpulkan data yang diperlukan untuk menjalankan bot WhatsApp milikmu: identitas akun,
-          setelan bot, kredensial sesi WhatsApp, log aktivitas plugin, dan catatan pembayaran. Kami
+          setelan bot, kredensial sesi WhatsApp, log aktivitas command, dan catatan pembayaran. Kami
           tidak menjual data pengguna.
         </p>
         <p>
@@ -39,19 +39,19 @@ export default function Privacy() {
         </ul>
         <p>Data bot yang kamu buat:</p>
         <ul>
-          <li>label bot, nomor WhatsApp yang kamu masukkan, nomor yang benar-benar terhubung, mode koneksi, status, dan waktu terhubung;</li>
+          <li>label bot, nomor WhatsApp yang kamu masukkan, nomor yang benar-benar terhubung, cara menghubungkan, status, dan waktu terhubung;</li>
           <li>kredensial sesi WhatsApp hasil tautan perangkat, disimpan di server tempat bot berjalan;</li>
           <li>
-            setelan bot: auto reply, pesan sambutan, plugin yang aktif atau dimatikan, limit, daftar
-            antilink, paket premium, prefix, zona waktu, serta API key dan token GitHub yang kamu
-            isi sendiri.
+            setelan bot: balasan otomatis, pesan sambutan, command yang aktif atau dimatikan, batas
+            harian, daftar pengecualian blokir tautan, paket premium, prefix, zona waktu, serta API
+            key dan token GitHub yang kamu isi sendiri.
           </li>
         </ul>
         <p>Data aktivitas:</p>
         <ul>
           <li>
-            log plugin: nama plugin, pemicu, status, dan waktu. Kolom pemicu bisa memuat potongan
-            pesan yang memicu plugin tersebut;
+            log command: nama command, pemicu, status, dan waktu. Kolom pemicu bisa memuat potongan
+            pesan yang memicu command tersebut;
           </li>
           <li>log proses bot (keluaran teks program) di server bot, yang bisa kamu lihat lewat panel Console;</li>
           <li>riwayat perubahan setelan bot: jenis perubahan, detailnya, dan email akun yang mengubah.</li>
@@ -83,7 +83,7 @@ export default function Privacy() {
         <ul>
           <li>Google, bila kamu memilih masuk dengan akun Google;</li>
           <li>Midtrans, untuk membuat dan memverifikasi pembayaran QRIS atau GoPay;</li>
-          <li>penyedia layanan email, untuk mengirim kode verifikasi dan reset password;</li>
+          <li>penyedia layanan email, untuk mengirim kode verifikasi dan kode reset password;</li>
           <li>penyedia server dan basis data tempat platform serta bot berjalan;</li>
           <li>WhatsApp, karena bot berjalan di atas akun WhatsApp milikmu.</li>
         </ul>
@@ -97,7 +97,7 @@ export default function Privacy() {
         <h2>5. Cookie dan penyimpanan di browser</h2>
         <ul>
           <li>
-            <span className="mono">rexify_google_state</span>: cookie sesi login Google, hanya
+            <span className="mono">rexify_google_state</span>: cookie sesi masuk dengan Google, hanya
             berlaku 10 menit dan dihapus setelah kamu kembali ke aplikasi;
           </li>
           <li>
@@ -124,7 +124,7 @@ export default function Privacy() {
         <h2>6. Masa simpan dan penghapusan</h2>
         <p>
           Data disimpan selama akun kamu aktif. Menghapus sebuah bot akan menghapus setelan, log
-          plugin, dan kredensial sesi WhatsApp bot tersebut dari server, sehingga bot itu perlu
+          command, dan kredensial sesi WhatsApp bot tersebut dari server, sehingga bot itu perlu
           ditautkan ulang kalau dibuat kembali.
         </p>
         <p>
@@ -139,7 +139,7 @@ export default function Privacy() {
         <h2>7. Keamanan</h2>
         <ul>
           <li>password dan kode verifikasi email disimpan sebagai hash, bukan teks asli;</li>
-          <li>sesi login memakai token bertanda tangan dengan masa berlaku terbatas;</li>
+          <li>sesi masuk memakai token bertanda tangan dengan masa berlaku terbatas;</li>
           <li>akses ke basis data dibatasi dan memakai koneksi terenkripsi;</li>
           <li>
             API key dan token yang kamu isi di setelan bot disimpan di basis data dan ditulis ke

@@ -149,7 +149,7 @@ export default async function googleRoutes(app: FastifyInstance): Promise<void> 
     if (!clientId() || !clientSecret()) {
       return reply.code(503).send({
         error: 'GOOGLE_NOT_CONFIGURED',
-        message: 'Login Google belum diaktifkan di server ini',
+        message: 'Masuk dengan Google belum diaktifkan di server ini',
       });
     }
 
@@ -218,14 +218,14 @@ export default async function googleRoutes(app: FastifyInstance): Promise<void> 
   app.post('/api/auth/google/exchange', async (request, reply) => {
     const body = (request.body ?? {}) as { code?: unknown };
     if (typeof body.code !== 'string' || body.code.length === 0) {
-      return reply.code(400).send({ error: 'INVALID_CODE', message: 'Kode login tidak valid' });
+      return reply.code(400).send({ error: 'INVALID_CODE', message: 'Kode masuk tidak valid' });
     }
 
     const token = consumeExchangeCode(body.code);
     if (!token) {
       return reply.code(401).send({
         error: 'CODE_EXPIRED',
-        message: 'Kode login sudah kedaluwarsa, ulangi login Google',
+        message: 'Kode masuk sudah kedaluwarsa. Ulangi masuk dengan Google',
       });
     }
 

@@ -83,12 +83,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function validateAutoReply(input: unknown): AutoReplyRule[] {
   if (!Array.isArray(input)) {
-    throw new ValidationError('auto_reply harus berupa array');
+    throw new ValidationError('Aturan balasan otomatis harus berupa daftar');
   }
 
   return input.map((item, index) => {
     if (!isRecord(item)) {
-      throw new ValidationError(`auto_reply[${index}] harus berupa object`);
+      throw new ValidationError(`Aturan balasan otomatis ke-${index + 1} tidak valid`);
     }
 
     const trigger = typeof item.trigger === 'string' ? item.trigger.trim() : '';
@@ -96,19 +96,21 @@ export function validateAutoReply(input: unknown): AutoReplyRule[] {
     const match = item.match;
 
     if (!trigger) {
-      throw new ValidationError(`auto_reply[${index}].trigger tidak boleh kosong`);
+      throw new ValidationError(`Aturan balasan otomatis ke-${index + 1}: pemicu belum diisi`);
     }
     if (!response.trim()) {
-      throw new ValidationError(`auto_reply[${index}].response tidak boleh kosong`);
+      throw new ValidationError(`Aturan balasan otomatis ke-${index + 1}: balasan belum diisi`);
     }
     if (typeof match !== 'string' || !MATCH_TYPES.includes(match as MatchType)) {
-      throw new ValidationError(`auto_reply[${index}].match harus salah satu: ${MATCH_TYPES.join(', ')}`);
+      throw new ValidationError(
+        `Aturan balasan otomatis ke-${index + 1}: jenis pencocokan harus salah satu dari: ${MATCH_TYPES.join(', ')}`,
+      );
     }
     if (match === 'regex') {
       try {
         new RegExp(trigger);
       } catch {
-        throw new ValidationError(`auto_reply[${index}].trigger bukan regex valid`);
+        throw new ValidationError(`Aturan balasan otomatis ke-${index + 1}: pemicu bukan regex yang valid`);
       }
     }
 
@@ -124,7 +126,7 @@ export function validateAutoReply(input: unknown): AutoReplyRule[] {
 
 export function validateCustomSettings(input: unknown): Partial<CustomSettings> {
   if (!isRecord(input)) {
-    throw new ValidationError('custom_settings harus berupa object');
+    throw new ValidationError('Pengaturan khusus tidak valid');
   }
 
   const result: Partial<CustomSettings> = {};
@@ -144,7 +146,7 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
   if (result.owner_number) {
     const digits = result.owner_number.replace(/\D/g, '');
     if (digits.length < 8 || digits.length > 15) {
-      throw new ValidationError('owner_number harus 8-15 digit');
+      throw new ValidationError('Nomor pemilik harus 8-15 digit');
     }
     result.owner_number = digits;
   }
@@ -161,7 +163,7 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
 
   if (input.tz !== undefined) {
     if (typeof input.tz !== 'string' || !input.tz.trim()) {
-      throw new ValidationError('tz wajib diisi');
+      throw new ValidationError('Zona waktu wajib diisi');
     }
     result.tz = input.tz.trim();
   }
@@ -176,7 +178,7 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
 
   if (input.readReceipt !== undefined) {
     if (typeof input.readReceipt !== 'boolean') {
-      throw new ValidationError('readReceipt harus boolean');
+      throw new ValidationError('Status konfirmasi baca harus aktif atau nonaktif');
     }
     result.readReceipt = input.readReceipt;
   }
@@ -185,7 +187,7 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
     const value = input[field];
     if (value === undefined) continue;
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-      throw new ValidationError(`${field} harus angka positif`);
+      throw new ValidationError('Batas harian harus angka positif');
     }
     result[field] = Math.floor(value);
   }
@@ -202,23 +204,23 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
   if (input.premium_packages !== undefined) {
     const packages = input.premium_packages;
     if (!Array.isArray(packages)) {
-      throw new ValidationError('premium_packages harus array');
+      throw new ValidationError('Paket premium harus berupa daftar');
     }
     result.premium_packages = packages.map((item, index) => {
       if (!isRecord(item)) {
-        throw new ValidationError(`premium_packages[${index}] harus berupa object`);
+        throw new ValidationError(`Paket premium ke-${index + 1} tidak valid`);
       }
 
       const id = typeof item.id === 'string' ? item.id.trim() : '';
       const label = typeof item.label === 'string' ? item.label.trim() : '';
 
-      if (!id) throw new ValidationError(`premium_packages[${index}].id wajib diisi`);
-      if (!label) throw new ValidationError(`premium_packages[${index}].label wajib diisi`);
+      if (!id) throw new ValidationError(`Paket premium ke-${index + 1}: ID belum diisi`);
+      if (!label) throw new ValidationError(`Paket premium ke-${index + 1}: nama paket belum diisi`);
       if (typeof item.days !== 'number' || !Number.isFinite(item.days) || item.days < 0) {
-        throw new ValidationError(`premium_packages[${index}].days harus angka >= 0`);
+        throw new ValidationError(`Paket premium ke-${index + 1}: durasi harus angka 0 atau lebih`);
       }
       if (typeof item.price !== 'number' || !Number.isFinite(item.price) || item.price < 0) {
-        throw new ValidationError(`premium_packages[${index}].price harus angka >= 0`);
+        throw new ValidationError(`Paket premium ke-${index + 1}: harga harus angka 0 atau lebih`);
       }
 
       return {
@@ -233,7 +235,7 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
 
 if (input.sewa_enabled !== undefined) {
     if (typeof input.sewa_enabled !== 'boolean') {
-      throw new ValidationError('sewa_enabled harus boolean');
+      throw new ValidationError('Status sewa bot harus aktif atau nonaktif');
     }
     result.sewa_enabled = input.sewa_enabled;
   }
@@ -251,22 +253,22 @@ if (input.sewa_enabled !== undefined) {
   if (input.sewa_packages !== undefined) {
     const packages = input.sewa_packages;
     if (!Array.isArray(packages)) {
-      throw new ValidationError('sewa_packages harus array');
+      throw new ValidationError('Paket sewa harus berupa daftar');
     }
     if (packages.length > MAX_SEWA_PACKAGES) {
-      throw new ValidationError(`sewa_packages maksimal ${MAX_SEWA_PACKAGES} paket`);
+      throw new ValidationError(`Paket sewa maksimal ${MAX_SEWA_PACKAGES} paket`);
     }
 
     result.sewa_packages = packages.map((item, index) => {
       if (!isRecord(item)) {
-        throw new ValidationError(`sewa_packages[${index}] harus berupa object`);
+        throw new ValidationError(`Paket sewa ke-${index + 1} tidak valid`);
       }
 
       const id = typeof item.id === 'string' ? item.id.trim() : '';
       const label = typeof item.label === 'string' ? item.label.trim() : '';
 
-      if (!id) throw new ValidationError(`sewa_packages[${index}].id wajib diisi`);
-      if (!label) throw new ValidationError(`sewa_packages[${index}].label wajib diisi`);
+      if (!id) throw new ValidationError(`Paket sewa ke-${index + 1}: ID belum diisi`);
+      if (!label) throw new ValidationError(`Paket sewa ke-${index + 1}: nama paket belum diisi`);
       if (
         typeof item.days !== 'number' ||
         !Number.isFinite(item.days) ||
@@ -274,10 +276,10 @@ if (input.sewa_enabled !== undefined) {
         item.days < 1 ||
         item.days > MAX_SEWA_DAYS
       ) {
-        throw new ValidationError(`sewa_packages[${index}].days harus bilangan bulat 1-${MAX_SEWA_DAYS}`);
+        throw new ValidationError(`Paket sewa ke-${index + 1}: durasi harus bilangan bulat 1-${MAX_SEWA_DAYS} hari`);
       }
       if (typeof item.price !== 'number' || !Number.isFinite(item.price) || item.price < 0) {
-        throw new ValidationError(`sewa_packages[${index}].price harus angka >= 0`);
+        throw new ValidationError(`Paket sewa ke-${index + 1}: harga harus angka 0 atau lebih`);
       }
 
       return {
@@ -300,7 +302,7 @@ if (input.sewa_enabled !== undefined) {
 
 export function validateCustomization(input: unknown): Customization {
   if (!isRecord(input)) {
-    throw new ValidationError('customization harus berupa object');
+    throw new ValidationError('Pengaturan tampilan tidak valid');
   }
 
   const texts = {} as GroupTexts;
@@ -313,11 +315,11 @@ export function validateCustomization(input: unknown): Customization {
       continue;
     }
     if (typeof value !== 'string') {
-      throw new ValidationError(`customization.group_texts.${key} harus teks`);
+    throw new ValidationError(`Template grup "${key}" harus berupa teks`);
     }
     if (value.length > MAX_TEMPLATE_LENGTH) {
       throw new ValidationError(
-        `customization.group_texts.${key} maksimal ${MAX_TEMPLATE_LENGTH} karakter`,
+        `Template grup "${key}" maksimal ${MAX_TEMPLATE_LENGTH} karakter`,
       );
     }
     // Teks berisi spasi saja dianggap kosong supaya default core tetap dipakai.
@@ -331,10 +333,10 @@ export function validateCustomization(input: unknown): Customization {
     const value = rawMenu[key];
     if (value === undefined || value === null) continue;
     if (typeof value !== 'string') {
-      throw new ValidationError(`customization.menu.${key} harus teks`);
+      throw new ValidationError(`Bagian ${key} menu harus berupa teks`);
     }
     if (value.length > MAX_MENU_TEXT_LENGTH) {
-      throw new ValidationError(`customization.menu.${key} maksimal ${MAX_MENU_TEXT_LENGTH} karakter`);
+      throw new ValidationError(`Bagian ${key} menu maksimal ${MAX_MENU_TEXT_LENGTH} karakter`);
     }
     menu[key] = value;
   }
@@ -342,26 +344,26 @@ export function validateCustomization(input: unknown): Customization {
   const rawTags = isRecord(rawMenu.tags) ? rawMenu.tags : {};
   const tagNames = Object.keys(rawTags);
   if (tagNames.length > MAX_MENU_TAGS) {
-    throw new ValidationError(`customization.menu.tags maksimal ${MAX_MENU_TAGS} kategori`);
+    throw new ValidationError(`Kategori menu maksimal ${MAX_MENU_TAGS}`);
   }
 
   for (const tag of tagNames) {
     if (!TAG_NAME_PATTERN.test(tag)) {
       throw new ValidationError(
-        `customization.menu.tags.${tag}: nama kategori hanya huruf kecil, angka, dan underscore`,
+        `Nama kategori "${tag}" hanya boleh huruf kecil, angka, dan garis bawah`,
       );
     }
 
     const raw = rawTags[tag];
     if (!isRecord(raw)) {
-      throw new ValidationError(`customization.menu.tags.${tag} harus berupa object`);
+      throw new ValidationError(`Kategori "${tag}" tidak valid`);
     }
 
     const style: MenuTagStyle = {};
     if (raw.icon !== undefined) {
       if (typeof raw.icon !== 'string' || raw.icon.length > MAX_TAG_ICON_LENGTH) {
         throw new ValidationError(
-          `customization.menu.tags.${tag}.icon maksimal ${MAX_TAG_ICON_LENGTH} karakter`,
+          `Kategori "${tag}": ikon maksimal ${MAX_TAG_ICON_LENGTH} karakter`,
         );
       }
       if (raw.icon.trim()) style.icon = raw.icon.trim();
@@ -369,7 +371,7 @@ export function validateCustomization(input: unknown): Customization {
     if (raw.label !== undefined) {
       if (typeof raw.label !== 'string' || raw.label.length > MAX_TAG_LABEL_LENGTH) {
         throw new ValidationError(
-          `customization.menu.tags.${tag}.label maksimal ${MAX_TAG_LABEL_LENGTH} karakter`,
+          `Kategori "${tag}": label maksimal ${MAX_TAG_LABEL_LENGTH} karakter`,
         );
       }
       if (raw.label.trim()) style.label = raw.label.trim();
@@ -382,14 +384,14 @@ export function validateCustomization(input: unknown): Customization {
         raw.order > MAX_TAG_ORDER
       ) {
         throw new ValidationError(
-          `customization.menu.tags.${tag}.order harus bilangan bulat 0-${MAX_TAG_ORDER}`,
+          `Kategori "${tag}": urutan harus bilangan bulat 0-${MAX_TAG_ORDER}`,
         );
       }
       style.order = raw.order;
     }
     if (raw.hidden !== undefined) {
       if (typeof raw.hidden !== 'boolean') {
-        throw new ValidationError(`customization.menu.tags.${tag}.hidden harus boolean`);
+        throw new ValidationError(`Kategori "${tag}": status sembunyikan harus aktif atau nonaktif`);
       }
       style.hidden = raw.hidden;
     }
@@ -402,26 +404,26 @@ export function validateCustomization(input: unknown): Customization {
 
 export function validateWelcomeMsg(input: unknown): Partial<WelcomeMsg> {
   if (!isRecord(input)) {
-    throw new ValidationError('welcome_msg harus berupa object');
+    throw new ValidationError('Pesan sambutan tidak valid');
   }
 
   const patch: Partial<WelcomeMsg> = {};
 
   if (input.enabled !== undefined) {
     if (typeof input.enabled !== 'boolean') {
-      throw new ValidationError('welcome_msg.enabled harus boolean');
+      throw new ValidationError('Status pesan sambutan harus aktif atau nonaktif');
     }
     patch.enabled = input.enabled;
   }
   if (input.message !== undefined) {
     if (typeof input.message !== 'string') {
-      throw new ValidationError('welcome_msg.message harus teks');
+      throw new ValidationError('Isi pesan sambutan harus berupa teks');
     }
     patch.message = input.message;
   }
   if (input.onlyOnce !== undefined) {
     if (typeof input.onlyOnce !== 'boolean') {
-      throw new ValidationError('welcome_msg.onlyOnce harus boolean');
+      throw new ValidationError('Pengaturan kirim sekali harus aktif atau nonaktif');
     }
     patch.onlyOnce = input.onlyOnce;
   }
@@ -431,7 +433,7 @@ export function validateWelcomeMsg(input: unknown): Partial<WelcomeMsg> {
 
 export function validatePluginsEnabled(input: unknown): Partial<PluginsEnabled> {
   if (!isRecord(input)) {
-    throw new ValidationError('plugins_enabled harus berupa object');
+    throw new ValidationError('Pengaturan fitur tidak valid');
   }
 
   const result: Partial<PluginsEnabled> = {};
@@ -461,7 +463,7 @@ const AI_TEXT_FIELDS = [
 
 export function validateAiSettings(input: unknown): Partial<AiSettings> {
   if (!isRecord(input)) {
-    throw new ValidationError('ai_settings harus berupa object');
+    throw new ValidationError('Pengaturan AI tidak valid');
   }
 
   const result: Partial<AiSettings> = {};
@@ -496,7 +498,7 @@ const MAX_DISABLED_COMMANDS = 500;
 
 export function validateCommandsDisabled(input: unknown): string[] {
   if (!Array.isArray(input)) {
-    throw new ValidationError('commands_disabled harus berupa array');
+    throw new ValidationError('Daftar command nonaktif tidak valid');
   }
   if (input.length > MAX_DISABLED_COMMANDS) {
     throw new ValidationError(`commands_disabled maksimal ${MAX_DISABLED_COMMANDS} entri`);

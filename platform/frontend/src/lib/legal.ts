@@ -1,6 +1,6 @@
 // Identitas pemilik layanan untuk halaman Syarat dan Kebijakan Privasi. Nilai ini tampil apa
 // adanya di kedua halaman, jadi ubah di sini kalau data pemilik layanan berubah.
-export const LEGAL_ENTITY = 'Tim Pengembang Rexify';
+export const LEGAL_ENTITY = 'Tim Rexify';
 export const LEGAL_CONTACT_EMAIL = 'support@rexapi.my.id';
 export const LEGAL_JURISDICTION = 'Republik Indonesia';
 export const LEGAL_REFUND =
@@ -9,4 +9,4 @@ export const LEGAL_REFUND =
 export const LEGAL_ACCOUNT_RETENTION = 'waktu maksimal 7 hari kerja';
 
 // Naikkan tanggal ini setiap isi dokumen berubah.
-export const LEGAL_UPDATED_AT = '8 November 2026';
+export const LEGAL_UPDATED_AT = '4 Desember 2026';

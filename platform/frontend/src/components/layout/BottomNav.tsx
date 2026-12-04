@@ -30,7 +30,7 @@ export default function BottomNav({ theme, onToggleTheme, onLogout }: BottomNavP
         }
       >
         <IconBilling size={22} />
-        <span>Billing</span>
+        <span>Langganan</span>
       </NavLink>
 
       <NavLink

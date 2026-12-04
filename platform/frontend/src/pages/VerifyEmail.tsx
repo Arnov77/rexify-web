@@ -41,7 +41,7 @@ export default function VerifyEmail() {
     } catch (err) {
       const cooldown = cooldownFromError(err);
       if (cooldown !== null) setSecondsLeft(cooldown);
-      setError(err instanceof ApiError ? err.message : 'Gagal mengirim kode verifikasi');
+      setError(err instanceof ApiError ? err.message : 'Gagal mengirim kode verifikasi. Coba lagi.');
     } finally {
       setSending(false);
     }
@@ -78,7 +78,7 @@ export default function VerifyEmail() {
       markEmailVerified();
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal memverifikasi email');
+      setError(err instanceof ApiError ? err.message : 'Gagal memverifikasi email. Coba lagi.');
     } finally {
       setSubmitting(false);
     }
@@ -115,7 +115,7 @@ export default function VerifyEmail() {
           <span>Rexify</span>
         </div>
 
-        <h1 className="auth-title">Verifikasi Email</h1>
+        <h1 className="auth-title">Verifikasi email</h1>
         <p className="auth-subtitle">
           Kode verifikasi dikirim ke <strong>{user.email}</strong>. Masukkan kode 6 digit di bawah.
         </p>
@@ -161,11 +161,12 @@ export default function VerifyEmail() {
         </form>
 
         <p className="auth-footer">
-          Salah email?{' '}
+          Email salah?{' '}
           <button type="button" className="auth-footer__link" onClick={handleBackToLogin}>
-            Kembali ke halaman masuk
+            Keluar dan masuk dengan akun lain
           </button>
         </p>
+        <p className="auth-footer">Kamu akan keluar dari akun ini.</p>
       </div>
     </div>
   );

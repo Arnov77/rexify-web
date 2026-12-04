@@ -14,8 +14,8 @@ interface AddSessionModalProps {
 }
 
 const MODES: { value: ConnectMode; label: string; hint: string }[] = [
-  { value: 'qr', label: 'QR Code', hint: 'Scan lewat kamera WhatsApp' },
-  { value: 'pairing', label: 'Pairing Code', hint: 'Masukkan 8 digit dari WhatsApp' },
+  { value: 'qr', label: 'Kode QR', hint: 'Pindai dengan kamera WhatsApp' },
+  { value: 'pairing', label: 'Kode pairing', hint: 'Masukkan 8 digit kode dari WhatsApp' },
 ];
 
 export default function AddSessionModal({ onClose, onCreated }: AddSessionModalProps) {
@@ -65,7 +65,7 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
       await onCreated();
       onClose();
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : 'Gagal membuat session');
+      setFormError(err instanceof ApiError ? err.message : 'Gagal membuat bot. Coba lagi.');
     } finally {
       setSubmitting(false);
     }
@@ -83,7 +83,7 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
       >
         <div className="dialog__header">
           <h2 className="dialog__title" id="add-session-title">
-            Tambah session
+            Tambah bot
           </h2>
           <button
             type="button"
@@ -118,7 +118,7 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
         />
 
         <fieldset className="radio-group">
-          <legend className="radio-group__legend">Mode koneksi</legend>
+          <legend className="radio-group__legend">Cara menghubungkan</legend>
           {MODES.map((item) => (
             <label className="radio" key={item.value}>
               <input
@@ -148,7 +148,7 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
             Batal
           </Button>
           <Button type="submit" loading={submitting}>
-            Tambah
+            Buat bot
           </Button>
         </div>
       </form>

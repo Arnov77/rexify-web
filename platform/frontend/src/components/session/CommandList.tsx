@@ -129,8 +129,7 @@ export default function CommandList({
   if (!catalog || catalog.commands.length === 0) {
     return (
       <p className="caption">
-        Katalog command belum tersedia. Jalankan <code>npm run catalog</code> di folder core lalu
-        deploy ulang platform.
+        Katalog command belum tersedia. Coba muat ulang sebentar lagi atau hubungi admin.
       </p>
     );
   }
@@ -158,7 +157,7 @@ export default function CommandList({
 
       <div className="command-meta">
         <p className="caption">
-          Katalog {formatGeneratedAt(catalog.generatedAt)} · {catalog.total} plugin
+          Katalog {formatGeneratedAt(catalog.generatedAt)} · {catalog.total} command
         </p>
         {catalog.canRefresh ? (
           <Button variant="ghost" size="sm" loading={refreshing} onClick={onRefresh}>
@@ -166,16 +165,16 @@ export default function CommandList({
           </Button>
         ) : (
           <p className="caption">
-            Katalog diperbarui admin. Hubungi admin kalau ada plugin baru yang belum muncul.
+            Katalog diperbarui oleh admin. Hubungi admin jika ada command baru yang belum muncul.
           </p>
         )}
       </div>
 
       {gatedTotal > 0 && (
         <p className="caption command-plan-note">
-          Plan {plan ? (PLAN_LABELS[plan] ?? plan) : '-'} membuka {availableTotal} dari{' '}
-          {runnableTotal} plugin.{' '}
-          <Link to="/billing">Upgrade</Link> untuk membuka {gatedTotal} plugin lain.
+          Paket {plan ? (PLAN_LABELS[plan] ?? plan) : '-'} membuka {availableTotal} dari{' '}
+          {runnableTotal} command.{' '}
+          <Link to="/billing">Upgrade</Link> untuk membuka {gatedTotal} command lainnya.
         </p>
       )}
 
@@ -222,7 +221,7 @@ export default function CommandList({
       </div>
 
       <div className="command-bulk">
-        <p className="caption">{filtered.length} hasil</p>
+        <p className="caption">{filtered.length} command ditemukan</p>
         <Button
           variant="ghost"
           size="sm"
@@ -234,7 +233,7 @@ export default function CommandList({
       </div>
 
       <div className="card plugin-list">
-        {visible.length === 0 && <p className="command-empty caption">Tidak ada command cocok.</p>}
+        {visible.length === 0 && <p className="command-empty caption">Tidak ada command yang cocok.</p>}
         {visible.map((entry) => {
           const enabled = !disabledSet.has(entry.file);
           return (
@@ -248,8 +247,8 @@ export default function CommandList({
                     {entry.category}
                   </span>{' '}
                   {entry.file}
-                  {entry.locked && ' · khusus owner'}
-                  {!entry.available && ' · perlu upgrade'}
+                  {entry.locked && ' · khusus pemilik'}
+                  {!entry.available && ' · perlu paket lebih tinggi'}
                 </p>
               </div>
               <button

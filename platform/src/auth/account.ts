@@ -49,13 +49,13 @@ export default async function accountRoutes(app: FastifyInstance): Promise<void>
     if (!row) {
       return reply
         .code(401)
-        .send({ error: 'UNAUTHORIZED', message: 'User tidak ditemukan' });
+        .send({ error: 'UNAUTHORIZED', message: 'Akun tidak ditemukan' });
     }
 
     if (!row.password_hash) {
       return reply.code(409).send({
         error: 'PASSWORD_NOT_SET',
-        message: 'Akun ini belum punya password. Buat lewat "Lupa password" (verifikasi email).',
+        message: 'Akun ini belum punya password. Buat password melalui alur "Lupa password" (verifikasi email).',
       });
     }
 

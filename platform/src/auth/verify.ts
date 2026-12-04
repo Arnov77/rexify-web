@@ -148,7 +148,7 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
     if (!type) {
       return reply.code(400).send({
         error: 'INVALID_TYPE',
-        message: "type harus 'verify' atau 'reset'",
+        message: 'Jenis kode tidak valid. Pilih verifikasi atau reset',
       });
     }
 
@@ -159,7 +159,7 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
       if (!authenticated) {
         return reply.code(401).send({
           error: 'UNAUTHORIZED',
-          message: 'Token tidak valid atau kadaluarsa',
+          message: 'Sesi kamu tidak valid atau sudah kedaluwarsa. Masuk lagi',
         });
       }
       user = authenticated.user;
@@ -188,7 +188,7 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
     if (wait > 0) {
       return reply.code(429).send({
         error: 'OTP_TOO_SOON',
-        message: `Tunggu ${wait} detik sebelum minta kode lagi`,
+        message: `Tunggu ${wait} detik sebelum meminta kode baru`,
         seconds_left: wait,
       });
     }
@@ -213,7 +213,7 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
       request.log.error(err);
       return reply.code(502).send({
         error: 'EMAIL_SEND_FAILED',
-        message: 'Gagal mengirim email, coba lagi sebentar',
+        message: 'Gagal mengirim email. Coba lagi sebentar lagi',
       });
     }
 
@@ -226,7 +226,7 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
     if (!authenticated) {
       return reply.code(401).send({
         error: 'UNAUTHORIZED',
-        message: 'Token tidak valid atau kadaluarsa',
+        message: 'Sesi kamu tidak valid atau sudah kedaluwarsa. Masuk lagi',
       });
     }
 
@@ -237,13 +237,13 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
 
     const otp = normalizeOtp(((request.body ?? {}) as VerifyEmailBody).otp);
     if (!OTP_RE.test(otp)) {
-      return reply.code(400).send({ error: 'INVALID_OTP', message: 'Kode harus 6 digit angka' });
+      return reply.code(400).send({ error: 'INVALID_OTP', message: 'Kode verifikasi harus 6 digit angka' });
     }
 
     if (user.otp_type !== 'verify' || !user.otp_code || isOtpExpired(user)) {
       return reply.code(400).send({
         error: 'OTP_EXPIRED',
-        message: 'Kode verifikasi sudah kadaluarsa, minta kode baru',
+        message: 'Kode verifikasi sudah kedaluwarsa. Minta kode baru',
       });
     }
 
@@ -304,7 +304,7 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
     }
 
     if (!OTP_RE.test(otp)) {
-      return reply.code(400).send({ error: 'INVALID_OTP', message: 'Kode harus 6 digit angka' });
+      return reply.code(400).send({ error: 'INVALID_OTP', message: 'Kode reset password harus 6 digit angka' });
     }
 
     const user = await findByEmail(email);
@@ -312,7 +312,7 @@ export default async function verifyRoutes(app: FastifyInstance): Promise<void> 
     if (!user || user.otp_type !== 'reset' || !user.otp_code || isOtpExpired(user)) {
       return reply.code(400).send({
         error: 'OTP_EXPIRED',
-        message: 'Kode reset sudah kadaluarsa, minta kode baru',
+        message: 'Kode reset password sudah kedaluwarsa. Minta kode baru',
       });
     }
 

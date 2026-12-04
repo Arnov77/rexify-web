@@ -3,7 +3,7 @@ import type { SessionStatus } from '../../lib/types';
 const LABELS: Record<SessionStatus, string> = {
   active: 'Aktif',
   connecting: 'Menghubungkan',
-  qr_pending: 'Menunggu QR',
+  qr_pending: 'Menunggu kode QR',
   disconnected: 'Tidak aktif',
   banned: 'Diblokir',
 };

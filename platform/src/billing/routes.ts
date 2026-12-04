@@ -219,7 +219,7 @@ export default async function billingRoutes(app: FastifyInstance): Promise<void>
       if (!isBillingPlan(plan)) {
         return reply.code(400).send({
           error: 'INVALID_PLAN',
-          message: "plan hanya boleh 'pro' atau 'enterprise'",
+          message: 'Paket tidak valid. Pilih Pro atau Enterprise',
         });
       }
 
@@ -265,14 +265,14 @@ export default async function billingRoutes(app: FastifyInstance): Promise<void>
         request.log.error(err);
         return reply.code(502).send({
           error: 'PAYMENT_GATEWAY_ERROR',
-          message: 'Gagal membuat transaksi ke Midtrans, coba lagi beberapa saat',
+          message: 'Gagal membuat pembayaran. Coba lagi beberapa saat',
         });
       }
 
       if (!charge.qr_code_url) {
         return reply.code(502).send({
           error: 'QR_UNAVAILABLE',
-          message: 'Midtrans tidak mengembalikan QR code, coba lagi',
+          message: 'Kode QR pembayaran tidak tersedia. Coba lagi',
         });
       }
 
@@ -358,7 +358,7 @@ export default async function billingRoutes(app: FastifyInstance): Promise<void>
       if (transaction.status !== 'pending') {
         return reply.code(409).send({
           error: 'TRANSACTION_NOT_PENDING',
-          message: 'Transaksi ini tidak sedang menunggu pembayaran',
+          message: 'Transaksi ini sudah tidak menunggu pembayaran',
         });
       }
 

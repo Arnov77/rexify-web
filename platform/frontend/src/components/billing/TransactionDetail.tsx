@@ -60,7 +60,7 @@ export default function TransactionDetail({ transaction, onClose }: TransactionD
         </div>
 
         <dl className="billing-detail">
-          <dt>Order ID</dt>
+          <dt>ID pesanan</dt>
           <dd className="mono">{transaction.order_id}</dd>
 
           <dt>ID Midtrans</dt>
@@ -72,13 +72,13 @@ export default function TransactionDetail({ transaction, onClose }: TransactionD
           <dt>Nominal</dt>
           <dd className="mono">{formatRupiah(transaction.amount)}</dd>
 
-          <dt>Metode</dt>
+          <dt>Metode pembayaran</dt>
           <dd>{transaction.payment_type ?? '-'}</dd>
 
           <dt>Status</dt>
           <dd>{BILLING_STATUS_LABEL[transaction.status] ?? transaction.status}</dd>
 
-          <dt>Dibuat</dt>
+          <dt>Tanggal dibuat</dt>
           <dd>{Number.isNaN(createdAt.getTime()) ? '-' : dateTimeFormat.format(createdAt)}</dd>
         </dl>
 

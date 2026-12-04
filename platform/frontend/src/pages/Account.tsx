@@ -102,13 +102,13 @@ export default function Account() {
               <dd>{user?.email_verified === false ? 'Belum diverifikasi' : 'Terverifikasi'}</dd>
             </div>
             <div className="account-row">
-              <dt>Cara masuk</dt>
+              <dt>Metode masuk</dt>
               <dd>{loginMethod(hasPassword, hasGoogle)}</dd>
             </div>
             <div className="account-row">
               <dt>Paket</dt>
               <dd>
-                {user?.plan === 'free' ? 'Free (trial)' : planLabel(user?.plan ?? 'free')}
+                {user?.plan === 'free' ? 'Trial' : planLabel(user?.plan ?? 'free')}
                 {expiry && (
                   <span className="account-row__note">
                     {user?.plan === 'free' ? 'Trial berakhir' : 'Aktif sampai'} {expiry}
@@ -167,19 +167,17 @@ export default function Account() {
             </>
           ) : (
             <p className="account-card__hint">
-              Akun ini masuk lewat Google dan belum punya password. Buat password lewat{' '}
-              <Link className="account-link" to="/forgot-password">
-                Lupa password
-              </Link>{' '}
-              (verifikasi email), lalu kamu bisa masuk tanpa akun Google.
+              Akun ini masuk lewat Google dan belum punya password. Untuk membuat password,
+              gunakan alur <Link className="account-link" to="/forgot-password">Lupa password</Link>{' '}
+              di halaman masuk. Kami akan mengirim kode verifikasi ke emailmu.
             </p>
           )}
         </section>
 
         <section className="card account-card">
-          <h2 className="account-card__title">Hapus akun</h2>
+          <h2 className="account-card__title">Ajukan penghapusan akun</h2>
           <p className="account-card__hint">
-            Penghapusan akun masih diproses manual. Kirim permintaan dari email akun ini ke{' '}
+            Penghapusan akun diproses manual. Kirim permintaan dari email akun ini ke{' '}
             <a className="account-link" href={`mailto:${LEGAL_CONTACT_EMAIL}`}>
               {LEGAL_CONTACT_EMAIL}
             </a>

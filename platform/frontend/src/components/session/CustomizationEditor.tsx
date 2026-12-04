@@ -21,21 +21,21 @@ interface CustomizationEditorProps {
 // Kunci di sini harus sama dengan GROUP_TEXT_SLOTS di core/lib/customization.js,
 // kalau tidak nilainya tersimpan tapi tidak pernah terbaca bot.
 const MAIN_TEXT_FIELDS: Array<{ key: keyof GroupTexts; label: string; hint: string; rows: number }> = [
-  { key: 'welcome', label: 'Anggota baru masuk', hint: 'Token: %user, %subject, %desc', rows: 5 },
-  { key: 'bye', label: 'Anggota keluar', hint: 'Token: %user', rows: 2 },
-  { key: 'promote', label: 'Dijadikan admin', hint: 'Token: %user', rows: 2 },
-  { key: 'demote', label: 'Admin dicabut', hint: 'Token: %user', rows: 2 },
+  { key: 'welcome', label: 'Anggota baru masuk', hint: 'Variabel: %user, %subject, %desc', rows: 5 },
+  { key: 'bye', label: 'Anggota keluar', hint: 'Variabel: %user', rows: 2 },
+  { key: 'promote', label: 'Dijadikan admin', hint: 'Variabel: %user', rows: 2 },
+  { key: 'demote', label: 'Admin dicabut', hint: 'Variabel: %user', rows: 2 },
 ];
 
 const EXTRA_TEXT_FIELDS: Array<{ key: keyof GroupTexts; label: string; hint: string }> = [
-  { key: 'desc', label: 'Deskripsi grup diubah', hint: 'Token: %desc' },
-  { key: 'subject', label: 'Judul grup diubah', hint: 'Token: %subject' },
-  { key: 'icon', label: 'Ikon grup diubah', hint: 'Tanpa token' },
-  { key: 'revoke', label: 'Link grup direset', hint: 'Token: %revoke' },
-  { key: 'announce_on', label: 'Grup ditutup', hint: 'Tanpa token' },
-  { key: 'announce_off', label: 'Grup dibuka', hint: 'Tanpa token' },
-  { key: 'restrict_on', label: 'Edit info: admin saja', hint: 'Tanpa token' },
-  { key: 'restrict_off', label: 'Edit info: semua peserta', hint: 'Tanpa token' },
+  { key: 'desc', label: 'Deskripsi grup diubah', hint: 'Variabel: %desc' },
+  { key: 'subject', label: 'Judul grup diubah', hint: 'Variabel: %subject' },
+  { key: 'icon', label: 'Ikon grup diubah', hint: 'Tanpa variabel' },
+  { key: 'revoke', label: 'Tautan grup direset', hint: 'Variabel: %revoke' },
+  { key: 'announce_on', label: 'Hanya admin bisa mengirim pesan', hint: 'Tanpa variabel' },
+  { key: 'announce_off', label: 'Semua peserta bisa mengirim pesan', hint: 'Tanpa variabel' },
+  { key: 'restrict_on', label: 'Edit info: admin saja', hint: 'Tanpa variabel' },
+  { key: 'restrict_off', label: 'Edit info: semua peserta', hint: 'Tanpa variabel' },
 ];
 
 // Kosong = core memakai teks default di core/main.js.
@@ -115,7 +115,7 @@ export default function CustomizationEditor({
       onChange(updated);
       showToast('Tampilan disimpan', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan tampilan', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan tampilan. Coba lagi.', 'error');
     } finally {
       setSaving(false);
     }
@@ -186,7 +186,7 @@ export default function CustomizationEditor({
 
         <div className="field">
           <label className="field__label" htmlFor="ct-menu-header">
-            Header menu
+            Bagian atas menu
           </label>
           <textarea
             id="ct-menu-header"
@@ -194,15 +194,15 @@ export default function CustomizationEditor({
             rows={4}
             maxLength={1200}
             value={draft.menu.header}
-            placeholder="Kosongkan untuk memakai header bawaan."
+            placeholder="Kosongkan untuk memakai bagian atas bawaan."
             onChange={(event) => updateMenu('header', event.target.value)}
           />
-          <p className="field__hint">Token: %botname, %ownername, %prefix</p>
+          <p className="field__hint">Variabel: %botname, %ownername, %prefix</p>
         </div>
 
         <div className="field">
           <label className="field__label" htmlFor="ct-menu-footer">
-            Footer menu
+            Bagian bawah menu
           </label>
           <textarea
             id="ct-menu-footer"
@@ -210,10 +210,10 @@ export default function CustomizationEditor({
             rows={3}
             maxLength={1200}
             value={draft.menu.footer}
-            placeholder="Kosongkan untuk memakai footer bawaan."
+            placeholder="Kosongkan untuk memakai bagian bawah bawaan."
             onChange={(event) => updateMenu('footer', event.target.value)}
           />
-          <p className="field__hint">Token: %botname</p>
+          <p className="field__hint">Variabel: %botname</p>
         </div>
 
         <p className="field__hint">
@@ -302,7 +302,7 @@ export default function CustomizationEditor({
 
       <div className="settings-actions">
         <Button type="button" variant="ghost" onClick={() => setDraft(emptyCustomization())}>
-          Kembalikan ke default
+          Kembalikan ke bawaan
         </Button>
         <Button type="submit" loading={saving}>
           Simpan

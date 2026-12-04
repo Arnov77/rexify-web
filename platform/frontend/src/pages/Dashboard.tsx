@@ -133,7 +133,7 @@ export default function Dashboard() {
         setQrSession(result.session ?? session);
       }
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menjalankan bot', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menjalankan bot. Coba lagi.', 'error');
     } finally {
       setBusyId(null);
     }
@@ -146,7 +146,7 @@ export default function Dashboard() {
       await load();
       showToast('Bot dihentikan', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menghentikan bot', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menghentikan bot. Coba lagi.', 'error');
     } finally {
       setBusyId(null);
     }
@@ -161,7 +161,7 @@ export default function Dashboard() {
       await load();
       showToast('Bot dihapus', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menghapus bot', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menghapus bot. Coba lagi.', 'error');
     } finally {
       setDeleting(false);
     }
@@ -172,9 +172,9 @@ export default function Dashboard() {
     try {
       await restartSession(session.id);
       await load();
-      showToast('Bot berhasil direstart', 'success');
+      showToast('Bot berhasil dimulai ulang', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal restart bot', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal memulai ulang bot. Coba lagi.', 'error');
     } finally {
       setRestartingId(null);
     }
@@ -235,7 +235,7 @@ export default function Dashboard() {
 
           <Button onClick={() => setAddOpen(true)}>
             <IconPlus size={16} />
-            Buat Bot
+            Buat bot
           </Button>
         </div>
       )}
@@ -257,11 +257,11 @@ export default function Dashboard() {
         <EmptyState
           icon={<IconSessions size={48} />}
           title="Belum ada bot"
-          text="Buat bot pertama untuk menghubungkan nomor WhatsApp kamu."
+          text="Buat bot pertama, lalu hubungkan nomor WhatsApp."
           action={
             <Button onClick={() => setAddOpen(true)}>
               <IconPlus size={16} />
-              Buat Bot
+              Buat bot
             </Button>
           }
         />
@@ -296,9 +296,8 @@ export default function Dashboard() {
         description={
           <>
             Bot <strong>{deleteTarget?.label ?? deleteTarget?.id}</strong> akan dihentikan dan
-            dihapus, termasuk setelan, log, dan kredensial WhatsApp-nya di folder{' '}
-            <span className="mono">sessions/</span>. Nomor itu perlu ditautkan ulang lewat QR atau
-            pairing code kalau kamu membuat bot baru.
+            dihapus, termasuk setelan, log, dan kredensial WhatsApp. Nomor itu perlu ditautkan
+            ulang lewat kode QR atau kode pairing kalau kamu membuat bot baru.
           </>
         }
         confirmLabel="Hapus"

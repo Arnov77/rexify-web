@@ -50,7 +50,7 @@ export default function CommandAudit({ logs }: CommandAuditProps) {
     <div className="audit">
       <h3 className="audit__title">Riwayat perubahan</h3>
       {logs.length === 0 ? (
-        <p className="caption">Belum ada perubahan command atau limit.</p>
+        <p className="caption">Belum ada perubahan command atau batas harian.</p>
       ) : (
         <ul className="audit-list">
           {logs.map((entry) => (

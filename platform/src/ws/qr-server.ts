@@ -68,7 +68,7 @@ export default async function qrServer(app: FastifyInstance): Promise<void> {
       if (!token) throw new Error('token kosong');
       payload = app.jwt.verify<JWTPayload>(token);
     } catch {
-      send({ type: 'error', message: 'Token tidak valid atau kadaluarsa' });
+      send({ type: 'error', message: 'Sesi kamu tidak valid atau sudah kedaluwarsa. Masuk lagi' });
       socket.close(POLICY_VIOLATION, 'unauthorized');
       return;
     }
@@ -173,7 +173,7 @@ export default async function qrServer(app: FastifyInstance): Promise<void> {
         if (tickCount % DB_CHECK_EVERY === 0) {
           const current = await getSession(payload.userId, sessionId);
           if (!current) {
-            send({ type: 'error', message: 'Session tidak ditemukan' });
+            send({ type: 'error', message: 'Bot tidak ditemukan' });
             stop();
             socket.close(POLICY_VIOLATION, 'session not found');
             return;
@@ -230,7 +230,7 @@ export default async function qrServer(app: FastifyInstance): Promise<void> {
       if (stopped) return;
 
       if (!session) {
-        send({ type: 'error', message: 'Session tidak ditemukan' });
+        send({ type: 'error', message: 'Bot tidak ditemukan' });
         socket.close(POLICY_VIOLATION, 'session not found');
         stop();
         return;

@@ -80,7 +80,7 @@ export default function Billing() {
     try {
       setHistory(await getBillingHistory());
     } catch (err) {
-      setHistoryError(err instanceof ApiError ? err.message : 'Gagal memuat riwayat transaksi');
+      setHistoryError(err instanceof ApiError ? err.message : 'Gagal memuat riwayat transaksi. Coba lagi.');
     } finally {
       setLoadingHistory(false);
     }
@@ -99,7 +99,7 @@ export default function Billing() {
     setResumeTarget(null);
     await refresh();
     await loadHistory();
-    showToast('Pembayaran berhasil, plan diperbarui', 'success');
+    showToast('Pembayaran berhasil. Paket diperbarui.', 'success');
   }, [refresh, loadHistory, showToast]);
 
   // Lanjutkan transaksi pending: buka modal dengan QR yang sudah tersimpan.
@@ -120,7 +120,7 @@ export default function Billing() {
       await loadHistory();
       showToast('Pembayaran dibatalkan', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal membatalkan pembayaran', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal membatalkan pembayaran. Coba lagi.', 'error');
     } finally {
       setCancellingId(null);
     }
@@ -128,7 +128,7 @@ export default function Billing() {
 
   return (
     <AppLayout
-      title="Billing"
+      title="Paket & Pembayaran"
       userEmail={user?.email ?? ''}
       plan={plan}
       trialEndsAt={user?.trial_ends_at ?? null}
@@ -137,10 +137,10 @@ export default function Billing() {
       {/* Section 1 — status plan saat ini */}
       <section className="card billing-status">
         <div className="billing-status__main">
-          <p className="caption">Plan aktif</p>
+          <p className="caption">Paket aktif</p>
           <p className="billing-status__plan">
             <IconBilling size={20} />
-            {plan === 'free' ? 'Free (Trial)' : planLabel(plan)}
+            {plan === 'free' ? 'Trial' : planLabel(plan)}
           </p>
           <p className="caption">
             {plan === 'free'
@@ -173,7 +173,7 @@ export default function Billing() {
       <section className="section">
         <div className="section__head">
           <h2 className="section__title">Pilih paket</h2>
-          <p className="caption">Bayar QRIS, plan aktif otomatis setelah pembayaran lunas.</p>
+          <p className="caption">Bayar dengan QRIS. Paket aktif otomatis setelah pembayaran lunas.</p>
         </div>
 
         <div className="billing-plans">
@@ -193,17 +193,17 @@ export default function Billing() {
               >
                 <div className="plan-card__head">
                   <h3 className="plan-card__name">{info.label}</h3>
-                  {active && <span className="plan-card__badge">Plan Aktif</span>}
+                  {active && <span className="plan-card__badge">Paket aktif</span>}
                 </div>
 
                 <p className="plan-card__price">
                   {formatRupiah(info.amount)}
-                  <span className="caption"> / {info.durationDays} hari</span>
+                  <span className="caption"> /{info.durationDays} hari</span>
                 </p>
 
                 <ul className="plan-card__list">
                   <li>{info.sessions} bot WhatsApp</li>
-                  <li>Semua plugin, AI chat &amp; sewa bot</li>
+                  <li>Semua fitur, termasuk AI &amp; sewa bot</li>
                   <li>Masa aktif {info.durationDays} hari</li>
                 </ul>
 

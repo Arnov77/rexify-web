@@ -71,7 +71,7 @@ export default async function configRoutes(app: FastifyInstance): Promise<void> 
 
     const session = await getSession(request.user.id, sessionId);
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
   });
 
@@ -252,7 +252,7 @@ export default async function configRoutes(app: FastifyInstance): Promise<void> 
     const { removed, config } = await removeAutoReplyRule(sessionId, ruleId);
 
     if (!removed) {
-      return reply.code(404).send({ error: 'AUTO_REPLY_NOT_FOUND', message: 'Rule tidak ditemukan' });
+      return reply.code(404).send({ error: 'AUTO_REPLY_NOT_FOUND', message: 'Aturan tidak ditemukan' });
     }
 
     await applyConfigToBot(sessionId);

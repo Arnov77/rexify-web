@@ -10,12 +10,12 @@ import '../styles/auth.css';
 
 // Kode dari server di /login?google_error=<kode> (lihat auth/google.ts).
 const GOOGLE_ERRORS: Record<string, string> = {
-  cancelled: 'Login Google dibatalkan.',
-  state: 'Sesi login Google kedaluwarsa, coba lagi.',
-  token: 'Google menolak permintaan login. Coba lagi.',
+  cancelled: 'Masuk dengan Google dibatalkan.',
+  state: 'Sesi masuk dengan Google sudah kedaluwarsa. Coba lagi.',
+  token: 'Google menolak permintaan masuk. Coba lagi.',
   profile: 'Akun Google itu tidak mengirim alamat email. Pakai akun lain.',
   email_not_verified: 'Email Google kamu belum terverifikasi.',
-  server: 'Gagal memproses login Google. Coba lagi.',
+  server: 'Gagal memproses masuk dengan Google. Coba lagi.',
 };
 
 export default function Login() {
@@ -24,7 +24,7 @@ export default function Login() {
   const [params] = useSearchParams();
   const googleError = params.get('google_error');
   const googleErrorMessage = googleError
-    ? (GOOGLE_ERRORS[googleError] ?? 'Login Google gagal. Coba lagi.')
+    ? (GOOGLE_ERRORS[googleError] ?? 'Masuk dengan Google gagal. Coba lagi.')
     : null;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -54,7 +54,7 @@ export default function Login() {
       // ProtectedRoute mengarahkan ke /verify-email kalau email belum verified.
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : 'Gagal masuk, coba lagi');
+      setFormError(err instanceof ApiError ? err.message : 'Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.');
     } finally {
       setSubmitting(false);
     }

@@ -57,7 +57,7 @@ export default async function registerRoutes(app: FastifyInstance): Promise<void
 
       const user = rows[0];
       if (!user) {
-        return reply.code(500).send({ error: 'REGISTER_FAILED', message: 'Gagal membuat user' });
+        return reply.code(500).send({ error: 'REGISTER_FAILED', message: 'Gagal membuat akun. Coba lagi.' });
       }
 
       const token = app.jwt.sign(

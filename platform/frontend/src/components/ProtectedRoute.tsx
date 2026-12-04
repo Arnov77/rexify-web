@@ -18,7 +18,7 @@ export default function ProtectedRoute() {
     return (
       <div className="route-loading">
         <h1 className="auth-title">Masa aktif habis</h1>
-        <p>Trial atau plan kamu sudah berakhir. Hubungi admin untuk perpanjangan.</p>
+        <p>Trial atau paket kamu sudah berakhir. Hubungi admin untuk memperpanjang.</p>
         <Button variant="secondary" onClick={logout}>
           Keluar
         </Button>

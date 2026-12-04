@@ -10,14 +10,14 @@ type QRStatus = 'waiting' | 'qr' | 'connected' | 'error';
 type ConnectMode = 'qr' | 'pairing';
 
 const QR_STEPS = [
-  'Buka WhatsApp di HP kamu',
+  'Buka WhatsApp di ponselmu',
   'Ketuk ⋮ (tiga titik) → Perangkat tertaut',
   'Ketuk "Tautkan perangkat"',
-  'Arahkan kamera ke QR di bawah',
+  'Arahkan kamera ke kode QR di bawah',
 ];
 
 const PAIRING_STEPS = [
-  'Buka WhatsApp di HP kamu',
+  'Buka WhatsApp di ponselmu',
   'Ketuk ⋮ (tiga titik) → Perangkat tertaut',
   'Ketuk "Tautkan dengan nomor telepon"',
   'Masukkan 8 digit kode di bawah',
@@ -123,7 +123,7 @@ export default function QRModal({
         payload = JSON.parse(String(event.data)) as IncomingMessage;
       } catch {
         setStatus('error');
-        setError('Pesan QR tidak terbaca');
+        setError('Kode QR tidak terbaca');
         return;
       }
 
@@ -153,18 +153,18 @@ export default function QRModal({
 
     socket.onerror = () => {
       if (closedByUs) return;
-      failUnlessWaitingYoung('Koneksi ke server terputus. Tutup lalu coba Connect lagi.');
+      failUnlessWaitingYoung('Koneksi ke server terputus. Tutup jendela ini lalu klik Jalankan lagi.');
     };
 
     socket.onclose = () => {
       if (closedByUs) return;
-      failUnlessWaitingYoung('Koneksi ke server terputus. Tutup lalu coba Connect lagi.');
+      failUnlessWaitingYoung('Koneksi ke server terputus. Tutup jendela ini lalu klik Jalankan lagi.');
     };
 
     // Batas atas: kalau sampai 60 detik bot tidak pernah mengirim QR, jangan biarkan user menunggu.
     const waitTimeout = setTimeout(() => {
       if (statusRef.current === 'waiting') {
-        fail('Bot membutuhkan waktu terlalu lama. Tutup lalu coba Connect lagi.');
+        fail('Bot membutuhkan waktu terlalu lama. Tutup jendela ini lalu klik Jalankan lagi.');
       }
     }, WAIT_TIMEOUT_MS);
 
@@ -207,7 +207,7 @@ export default function QRModal({
         <h2 className="qr-modal__title" id="qr-modal-title">
           Hubungkan WhatsApp
         </h2>
-        <p className="qr-modal__hint">Hubungkan {sessionLabel} lewat langkah berikut.</p>
+        <p className="qr-modal__hint">Ikuti langkah berikut untuk menghubungkan WhatsApp ke {sessionLabel}.</p>
 
         <ol className="qr-steps">
           {(mode === 'pairing' ? PAIRING_STEPS : QR_STEPS).map((step) => (
@@ -232,7 +232,7 @@ export default function QRModal({
         ) : (
           <div className="qr-box">
             {status === 'qr' && qr ? (
-              <img src={qr} alt={`QR WhatsApp untuk ${sessionLabel}`} width={176} height={176} />
+              <img src={qr} alt={`Kode QR WhatsApp untuk ${sessionLabel}`} width={176} height={176} />
             ) : status === 'connected' ? (
               <p className="qr-box__state">Terhubung</p>
             ) : status === 'error' ? (
@@ -262,17 +262,17 @@ export default function QRModal({
                 Masukkan kode di atas di WhatsApp
               </>
             ) : (
-              'Menyiapkan kode pairing, harap tunggu...'
+              'Menyiapkan kode pairing…'
             )}
           </p>
         ) : status === 'qr' ? (
           <p className="qr-modal__status" role="status">
             <span className="qr-modal__pulse" aria-hidden="true" />
-            Menunggu scan...
+            Menunggu kode QR dipindai…
           </p>
         ) : (
           <p className="qr-modal__status" role="status">
-            Menyiapkan bot, harap tunggu...
+            Menyiapkan bot…
           </p>
         )}
 
@@ -282,7 +282,7 @@ export default function QRModal({
             size="sm"
             onClick={() => setMode(mode === 'pairing' ? 'qr' : 'pairing')}
           >
-            {mode === 'pairing' ? 'Gunakan QR Code' : 'Gunakan Pairing Code'}
+            {mode === 'pairing' ? 'Gunakan kode QR' : 'Gunakan kode pairing'}
           </Button>
         </div>
       </div>

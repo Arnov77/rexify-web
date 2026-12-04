@@ -462,7 +462,7 @@ export default function SessionDetail() {
       setCommandCatalog(catalog);
       setAuditLogs(audit);
     } catch (err) {
-      setLoadError(err instanceof ApiError ? err.message : 'Gagal memuat session');
+      setLoadError(err instanceof ApiError ? err.message : 'Gagal memuat bot. Coba lagi.');
     } finally {
       setLoading(false);
       setCatalogLoading(false);
@@ -513,7 +513,7 @@ export default function SessionDetail() {
         setQrOpen(true);
       }
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menjalankan bot', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menjalankan bot. Coba lagi.', 'error');
     } finally {
       setBusy(false);
     }
@@ -533,7 +533,7 @@ export default function SessionDetail() {
       setPm2(detail.pm2);
       showToast('Bot dihentikan', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menghentikan bot', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menghentikan bot. Coba lagi.', 'error');
     } finally {
       setBusy(false);
     }
@@ -545,9 +545,9 @@ export default function SessionDetail() {
     try {
       await deleteCredentials(sessionId);
       await load();
-      showToast('Credentials berhasil dihapus. Connect ulang untuk pairing.', 'success');
+      showToast('Kredensial WhatsApp dihapus. Jalankan bot lagi untuk menghubungkan ulang.', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menghapus credentials', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menghapus kredensial WhatsApp. Coba lagi.', 'error');
     } finally {
       setDeletingCreds(false);
       setConfirmDeleteCreds(false);
@@ -562,9 +562,9 @@ export default function SessionDetail() {
       await load();
       setChangePhoneOpen(false);
       setNewPhone('');
-      showToast('Nomor berhasil diubah. Connect ulang untuk pairing.', 'success');
+      showToast('Nomor berhasil diubah. Jalankan bot lagi untuk menghubungkan ulang.', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal mengubah nomor', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal mengubah nomor. Coba lagi.', 'error');
     } finally {
       setChangingPhone(false);
     }
@@ -575,9 +575,9 @@ export default function SessionDetail() {
     try {
       await restartSession(sessionId);
       await load();
-      showToast('Bot berhasil direstart', 'success');
+      showToast('Bot berhasil dimulai ulang', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal restart bot', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal memulai ulang bot. Coba lagi.', 'error');
     } finally {
       setRestarting(false);
     }
@@ -595,11 +595,11 @@ export default function SessionDetail() {
     try {
       const updated = await updateConfig(sessionId, { commandsDisabled: next });
       setConfig(updated);
-      showToast('Command disimpan. Berlaku otomatis (hot reload).', 'success');
+      showToast('Command disimpan dan langsung berlaku.', 'success');
       void refreshAudit();
     } catch (err) {
       setConfig(previous);
-      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan command', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan command. Coba lagi.', 'error');
     } finally {
       setSavingCommand(null);
     }
@@ -635,11 +635,11 @@ export default function SessionDetail() {
       setConfig(result.config);
       void refreshAudit();
       showToast(
-        `Preset "${result.preset.label}" diterapkan: ${result.disabledTotal} plugin dimatikan.`,
+        `Preset "${result.preset.label}" diterapkan. ${result.disabledTotal} command dinonaktifkan.`,
         'success',
       );
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menerapkan preset', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menerapkan preset. Coba lagi.', 'error');
     } finally {
       setApplyingPreset(null);
     }
@@ -653,7 +653,7 @@ export default function SessionDetail() {
       setCommandCatalog(catalog);
       showToast(`Katalog diperbarui: ${catalog.total} plugin`, 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal membuat ulang katalog', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal membuat ulang katalog. Coba lagi.', 'error');
     } finally {
       setRefreshingCatalog(false);
     }
@@ -678,7 +678,7 @@ export default function SessionDetail() {
       setSettings(updated.customSettings);
       showToast('Pengaturan disimpan', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan pengaturan', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan pengaturan. Coba lagi.', 'error');
     } finally {
       setSavingSettings(false);
     }
@@ -691,7 +691,7 @@ export default function SessionDetail() {
 
   return (
     <AppLayout
-      title={loading ? 'Memuat...' : session?.label ?? 'Bot tanpa nama'}
+      title={loading ? 'Memuat…' : session?.label ?? 'Bot tanpa nama'}
       userEmail={user?.email ?? ''}
       plan={user?.plan ?? 'free'}
       trialEndsAt={user?.trial_ends_at ?? null}
@@ -721,7 +721,7 @@ export default function SessionDetail() {
 
       {loading ? (
         <p className="caption" role="status">
-          Memuat session…
+          Memuat bot…
         </p>
       ) : session && config ? (
         <>
@@ -738,8 +738,8 @@ export default function SessionDetail() {
 
             <dl className="detail-meta">
               <div>
-                <dt>Proses PM2</dt>
-                <dd className="mono">{pm2 ?? 'tidak ada'}</dd>
+                <dt>Proses server</dt>
+                <dd className="mono">{pm2 ?? 'Tidak berjalan'}</dd>
               </div>
               <div>
                 <dt>Terhubung sejak</dt>
@@ -758,11 +758,11 @@ export default function SessionDetail() {
             <div className="detail-actions">
               {isRunning ? (
                 <Button variant="secondary" onClick={() => void handleDisconnect()} loading={busy}>
-                  Disconnect
+                  Hentikan
                 </Button>
               ) : (
                 <Button onClick={() => void handleConnect()} loading={busy}>
-                  Connect
+                  Jalankan
                 </Button>
               )}
               {session.status === 'active' && (
@@ -772,7 +772,7 @@ export default function SessionDetail() {
                   onClick={() => void handleRestart()}
                 >
                   <IconRefresh size={16} />
-                  Restart Bot
+                  Mulai ulang
                 </Button>
               )}
               <Button
@@ -782,16 +782,16 @@ export default function SessionDetail() {
                 onClick={() => setConfirmDeleteCreds(true)}
               >
                 <IconTrash size={16} />
-                Hapus Credentials
+                Hapus kredensial
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setChangePhoneOpen(true)}>
                 <IconEdit size={16} />
-                Ganti Nomor
+                Ganti nomor
               </Button>
             </div>
           </section>
 
-          <div className="tabs" role="tablist" aria-label="Bagian session">
+          <div className="tabs" role="tablist" aria-label="Bagian bot">
             {TABS.map((item) => (
               <button
                 key={item.key}
@@ -817,15 +817,15 @@ export default function SessionDetail() {
                 aria-labelledby="tab-ai"
               >
                 <div className="section__head">
-                  <h2 className="section__title">Konfigurasi AI</h2>
+                  <h2 className="section__title">Pengaturan AI</h2>
                   <p className="caption">Karakter bot saat membalas chat pribadi dan grup.</p>
                 </div>
                 <div className="card">
                   {user?.plan === 'free' ? (
                     <div className="ai-locked">
                       <p className="caption">
-                        Fitur AI hanya tersedia di plan Pro dan Enterprise. Bot trial tetap bisa
-                        dipakai untuk command lain.
+                        Fitur AI hanya tersedia di paket Pro dan Enterprise. Bot Trial tetap bisa
+                        memakai command lain.
                       </p>
                       <Link className="btn btn--secondary btn--sm" to="/billing">
                         <span>Lihat paket</span>
@@ -850,8 +850,8 @@ export default function SessionDetail() {
                 <div className="section__head">
                   <h2 className="section__title">Command</h2>
                   <p className="caption">
-                    Matikan command yang tidak dipakai. Perubahan langsung dipakai bot (hot
-                    reload).
+                    Matikan command yang tidak dipakai. Perubahan langsung dipakai bot tanpa
+                    restart.
                   </p>
                 </div>
                 <CommandList
@@ -883,8 +883,8 @@ export default function SessionDetail() {
                 <div className="section__head">
                   <h2 className="section__title">Tampilan & template</h2>
                   <p className="caption">
-                    Teks notifikasi grup dan tampilan menu. Perubahan langsung dipakai bot (hot
-                    reload).
+                    Teks notifikasi grup dan tampilan menu. Perubahan langsung dipakai bot tanpa
+                    restart.
                   </p>
                 </div>
                 <div className="card">
@@ -909,17 +909,10 @@ export default function SessionDetail() {
               >
                 <div className="section__head">
                   <h2 className="section__title">Pengaturan bot</h2>
-                  <p className="caption">Berlaku setelah bot di-restart</p>
+                  <p className="caption">Perubahan berlaku setelah bot dimulai ulang.</p>
                 </div>
 
                 <form className="card settings-form" onSubmit={handleSaveSettings} noValidate>
-                  <p className="notice notice--info notice--with-icon">
-                    <span className="notice__icon" aria-hidden="true">
-                      ℹ
-                    </span>
-                    <span>Perubahan berlaku setelah bot di-restart.</span>
-                  </p>
-
                   <fieldset className="settings-group">
                     <legend className="settings-group__title">Identitas bot</legend>
                     {user?.plan === 'free' && (
@@ -927,7 +920,7 @@ export default function SessionDetail() {
                         <span className="notice__icon" aria-hidden="true">
                           🔒
                         </span>
-                        <span>Identitas bot hanya bisa diubah di plan Pro ke atas.</span>
+                        <span>Identitas bot hanya bisa diubah di paket Pro dan Enterprise.</span>
                       </p>
                     )}
                     <div className="settings-grid">
@@ -940,14 +933,14 @@ export default function SessionDetail() {
                         disabled={user?.plan === 'free'}
                       />
                       <Input
-                        label="Nama owner"
+                        label="Nama pemilik"
                         placeholder="Nama kamu"
                         value={settings.ownername}
                         onChange={(event) => updateSetting('ownername', event.target.value)}
                         maxLength={60}
                       />
                       <Input
-                        label="Nomor owner"
+                        label="Nomor pemilik"
                         placeholder="6281234567890"
                         value={settings.owner_number}
                         onChange={(event) => updateSetting('owner_number', event.target.value)}
@@ -972,7 +965,7 @@ export default function SessionDetail() {
                         disabled={user?.plan === 'free'}
                       />
                       <Input
-                        label="URL website"
+                        label="URL situs web"
                         placeholder="https://rexapi.my.id/"
                         value={settings.web}
                         onChange={(event) => updateSetting('web', event.target.value)}
@@ -983,7 +976,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Grup &amp; channel</legend>
+                    <legend className="settings-group__title">Grup &amp; saluran</legend>
                     <div className="settings-grid">
                       <Input
                         label="Link grup"
@@ -1005,7 +998,7 @@ export default function SessionDetail() {
                         onChange={(event) => updateSetting('id_saluran', event.target.value)}
                       />
                       <Input
-                        label="ID grup owner"
+                        label="ID grup pemilik"
                         placeholder="120363xxxx@g.us"
                         value={settings.id_ownerGroup}
                         onChange={(event) => updateSetting('id_ownerGroup', event.target.value)}
@@ -1014,10 +1007,10 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Limit</legend>
+                    <legend className="settings-group__title">Batas harian</legend>
                     <div className="settings-grid">
                       <Input
-                        label="Limit free"
+                        label="Batas harian Free"
                         type="number"
                         min={1}
                         max={100000}
@@ -1025,7 +1018,7 @@ export default function SessionDetail() {
                         onChange={(event) => updateSetting('limit_free', Number(event.target.value) || 0)}
                       />
                       <Input
-                        label="Limit premium"
+                        label="Batas harian Premium"
                         type="number"
                         min={1}
                         max={100000}
@@ -1038,7 +1031,10 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Paket premium</legend>
+                    <legend className="settings-group__title">Paket premium pengguna bot</legend>
+                    <p className="settings-group__hint">
+                      Dijual oleh bot kamu ke penggunanya, bukan paket Rexify.
+                    </p>
                     <PremiumPackagesEditor
                       packages={settings.premium_packages ?? []}
                       onChange={(next) => updateSetting('premium_packages', next)}
@@ -1046,21 +1042,21 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Sewa bot</legend>
+                    <legend className="settings-group__title">Sewa bot ke pengguna</legend>
                     {sewaLocked && (
                       <p className="notice notice--warning notice--with-icon">
                         <span className="notice__icon" aria-hidden="true">
                           🔒
                         </span>
-                        <span>Fitur sewa bot hanya tersedia di plan Pro dan Enterprise.</span>
+                        <span>Fitur sewa bot hanya tersedia di paket Pro dan Enterprise.</span>
                       </p>
                     )}
                     <div className="sewa-toggle-row">
                       <div>
                         <span className="field__label">Aktifkan fitur sewa</span>
                         <p className="field__hint">
-                          Default mati. Saat aktif, bot otomatis keluar dari grup yang tidak ada di
-                          list sewa dalam 5 menit, dan keluar saat masa sewa habis.
+                          Nonaktif secara bawaan. Saat aktif, bot otomatis keluar dari grup yang tidak
+                          ada di daftar sewa dalam 5 menit, dan keluar saat masa sewa habis.
                         </p>
                       </div>
                       <button
@@ -1085,7 +1081,7 @@ export default function SessionDetail() {
                         className="textarea"
                         rows={3}
                         value={settings.sewa_info ?? ''}
-                        placeholder="Contoh: Bayar via QRIS, lalu kirim bukti ke owner. Bot aktif maksimal 1x24 jam setelah pembayaran."
+                        placeholder="Contoh: Bayar via QRIS, lalu kirim bukti ke pemilik. Bot aktif maksimal 1x24 jam setelah pembayaran."
                         maxLength={2000}
                         disabled={sewaLocked}
                         onChange={(event) => updateSetting('sewa_info', event.target.value)}
@@ -1107,7 +1103,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Antilink whitelist</legend>
+                    <legend className="settings-group__title">Pengecualian blokir tautan</legend>
                     <div className="whitelist-section">
                       <span className="whitelist-label">Domain</span>
                       <WhitelistChipEditor
@@ -1178,8 +1174,8 @@ export default function SessionDetail() {
 
       <ConfirmDialog
         open={confirmDeleteCreds}
-        title="Hapus credentials?"
-        description="Bot akan disconnect dan perlu pairing ulang saat connect berikutnya. Nomor WhatsApp tidak berubah."
+        title="Hapus kredensial WhatsApp?"
+        description="Bot akan dihentikan dan perlu dihubungkan ulang saat dijalankan lagi. Nomor WhatsApp tidak berubah."
         confirmLabel="Hapus"
         busy={deletingCreds}
         onConfirm={() => void handleDeleteCredentials()}
@@ -1191,7 +1187,7 @@ export default function SessionDetail() {
           <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="phone-dialog-title" style={{ maxWidth: 400 }}>
             <div className="dialog__header">
               <h2 className="dialog__title" id="phone-dialog-title">
-                Ganti Nomor
+                Ganti nomor
               </h2>
               <button
                 type="button"
@@ -1203,7 +1199,7 @@ export default function SessionDetail() {
               </button>
             </div>
             <p className="caption">
-              Credentials lama akan dihapus. Bot perlu pairing ulang dengan nomor baru.
+              Kredensial lama akan dihapus. Bot perlu dihubungkan ulang dengan nomor baru.
             </p>
             <Input
               label="Nomor WhatsApp baru"

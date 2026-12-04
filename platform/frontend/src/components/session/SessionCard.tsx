@@ -85,7 +85,7 @@ export default function SessionCard({
             onClick={() => onRestart(session)}
           >
             <IconRefresh size={16} />
-            Restart
+            Mulai ulang
           </Button>
         )}
 

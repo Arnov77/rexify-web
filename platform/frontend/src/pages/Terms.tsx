@@ -41,7 +41,8 @@ export default function Terms() {
         <h2>3. Layanan yang kami sediakan</h2>
         <p>
           Rexify menjalankan bot WhatsApp di server kami dan menyediakan dashboard untuk mengatur
-          auto reply, sambutan, plugin command, limit, antilink, dan paket premium.
+          balasan otomatis, pesan sambutan, command, batas harian, blokir tautan, dan paket premium
+          pengguna bot.
         </p>
         <p>
           Nomor WhatsApp dihubungkan lewat sesi perangkat tertaut, sama seperti memakai WhatsApp
@@ -63,12 +64,12 @@ export default function Terms() {
           itu, akun tanpa paket berbayar tidak bisa memakai layanan sampai paket diaktifkan.
         </p>
         <ul>
-          <li>Free (trial): 1 bot, seluruh fitur berjalan dengan tanda air Rexify pada pesan bot.</li>
+          <li>Trial: 1 bot, seluruh fitur berjalan dengan tanda air Rexify pada pesan bot.</li>
           <li>Pro: 2 bot, masa aktif 30 hari per pembelian, tanpa tanda air.</li>
           <li>Enterprise: 5 bot, masa aktif 30 hari per pembelian, tanpa tanda air.</li>
         </ul>
         <p>
-          Nominal yang berlaku adalah harga yang tampil di halaman Billing saat kamu membayar.
+          Nominal yang berlaku adalah harga yang tampil di halaman Paket & Pembayaran saat kamu membayar.
           Pembayaran diproses Midtrans lewat QRIS atau GoPay. Setelah pembayaran lunas, masa aktif
           ditambahkan 30 hari, dihitung dari tanggal berakhir yang masih aktif bila ada.
         </p>

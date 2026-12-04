@@ -134,7 +134,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
 
     const parsedLabel = parseLabel(body);
     if (!parsedLabel.ok) {
-      return reply.code(400).send({ error: 'INVALID_LABEL', message: 'Label harus berupa teks' });
+      return reply.code(400).send({ error: 'INVALID_LABEL', message: 'Nama bot harus berupa teks' });
     }
 
     const phoneNumber = normalizePhone(body.phone_number);
@@ -149,7 +149,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     if (!connectMode) {
       return reply
         .code(400)
-        .send({ error: 'INVALID_CONNECT_MODE', message: "connect_mode hanya boleh 'qr' atau 'pairing'" });
+        .send({ error: 'INVALID_CONNECT_MODE', message: "Cara menghubungkan tidak valid. Pilih kode QR atau kode pairing" });
     }
 
     const session = await createSession(request.user.id, parsedLabel.label, phoneNumber, connectMode);
@@ -167,7 +167,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const found = await getSession(request.user.id, sessionId);
 
     if (!found) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     const [session] = await reconcileStatus([found]);
@@ -185,7 +185,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const session = await getSession(request.user.id, sessionId);
 
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     await spawnSession(request.user.id, sessionId);
@@ -205,7 +205,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const session = await getSession(request.user.id, sessionId);
 
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     // Restart hanya masuk akal untuk bot yang sedang jalan.
@@ -225,7 +225,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const session = await getSession(request.user.id, sessionId);
 
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     const { limit, offset } = parsePaging((request.query ?? {}) as ListQuery);
@@ -242,7 +242,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const session = await getSession(request.user.id, sessionId);
 
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     await stopSession(sessionId);
@@ -259,7 +259,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const session = await getSession(request.user.id, sessionId);
 
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     // Bot harus berhenti dulu: file auth SQLite tidak boleh dihapus saat masih dipakai.
@@ -279,7 +279,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const session = await getSession(request.user.id, sessionId);
 
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     const body = (request.body ?? {}) as { phone_number?: unknown };
@@ -287,7 +287,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     if (!phone) {
       return reply.code(400).send({
         error: 'INVALID_PHONE_NUMBER',
-        message: 'Nomor WhatsApp tidak valid, minimal 10 digit',
+        message: 'Nomor WhatsApp tidak valid. Minimal 10 digit',
       });
     }
 
@@ -308,7 +308,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const session = await getSession(request.user.id, sessionId);
 
     if (!session) {
-      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Session tidak ditemukan' });
+      return reply.code(404).send({ error: 'SESSION_NOT_FOUND', message: 'Bot tidak ditemukan' });
     }
 
     await destroySession(sessionId);

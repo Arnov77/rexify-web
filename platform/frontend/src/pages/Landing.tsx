@@ -19,18 +19,18 @@ import '../styles/landing.css';
 const STEPS = [
   {
     num: '01',
-    title: 'Daftar',
-    text: 'Buat akun Rexify gratis. Cukup email dan password.',
+    title: 'Buat akun',
+    text: 'Buat akun gratis. Cukup email dan password.',
   },
   {
     num: '02',
-    title: 'Hubungkan WA',
-    text: 'Scan QR atau pakai pairing code untuk menghubungkan nomor WhatsApp kamu.',
+    title: 'Hubungkan WhatsApp',
+    text: 'Pindai kode QR atau gunakan kode pairing untuk menghubungkan nomor WhatsApp.',
   },
   {
     num: '03',
-    title: 'Bot jalan',
-    text: 'Atur auto reply, plugin, dan fitur lainnya langsung dari dashboard web.',
+    title: 'Bot aktif',
+    text: 'Atur balasan otomatis, command, dan fitur lain dari dashboard.',
   },
 ];
 
@@ -45,26 +45,26 @@ const FEATURES: Feature[] = [
   {
     icon: IconRobot,
     tone: 'primary',
-    title: 'Auto Reply',
-    text: 'Balas pesan otomatis sesuai keyword yang kamu tentukan.',
+    title: 'Balas Otomatis',
+    text: 'Balas pesan otomatis sesuai kata kunci yang kamu tentukan.',
   },
   {
     icon: IconCpu,
     tone: 'info',
-    title: 'AI Chat',
-    text: 'Bot bisa menjawab pertanyaan pakai AI, kapan saja.',
+    title: 'Chat AI',
+    text: 'Bot menjawab pertanyaan dengan AI kapan saja.',
   },
   {
     icon: IconDownload,
     tone: 'success',
-    title: 'Downloader',
-    text: 'Download video atau audio langsung dari link yang dikirim.',
+    title: 'Unduh Media',
+    text: 'Unduh video atau audio dari tautan yang didukung.',
   },
   {
     icon: IconLink,
     tone: 'danger',
-    title: 'Anti Link',
-    text: 'Hapus link di grup otomatis supaya chat tetap bersih.',
+    title: 'Blokir Tautan',
+    text: 'Hapus tautan di grup secara otomatis agar chat tetap rapi.',
   },
   {
     icon: IconPersonPlus,
@@ -75,8 +75,8 @@ const FEATURES: Feature[] = [
   {
     icon: IconGear,
     tone: 'primary',
-    title: 'Mudah Dikonfigurasi',
-    text: 'Atur semua fitur lewat dashboard web, tanpa sentuh kode.',
+    title: 'Mudah Diatur',
+    text: 'Atur semua fitur lewat dashboard, tanpa menyentuh kode.',
   },
 ];
 
@@ -95,12 +95,12 @@ const PLANS: Plan[] = [
     price: 'Gratis',
     period: '7 hari',
     features: ['1 bot', 'Fitur inti, game & RPG', 'Masa aktif 7 hari'],
-    cta: 'Mulai Gratis',
+    cta: 'Mulai gratis',
   },
   {
     name: 'Pro',
     price: 'Rp 3.000',
-    period: '/bulan',
+    period: '/30 hari',
     features: ['2 bot', 'Semua fitur, termasuk AI & sewa bot', 'Masa aktif 30 hari'],
     cta: 'Pilih Pro',
     popular: true,
@@ -108,7 +108,7 @@ const PLANS: Plan[] = [
   {
     name: 'Enterprise',
     price: 'Rp 8.000',
-    period: '/bulan',
+    period: '/30 hari',
     features: ['5 bot', 'Semua fitur, termasuk AI & sewa bot', 'Masa aktif 30 hari'],
     cta: 'Pilih Enterprise',
   },
@@ -117,7 +117,7 @@ const PLANS: Plan[] = [
 const FAQS = [
   {
     q: 'Rexify itu apa?',
-    a: 'Tempat menjalankan bot WhatsApp tanpa menyentuh kode atau menyewa server sendiri. Kamu hubungkan nomor, lalu atur auto reply, AI chat, downloader, anti link, dan pesan sambutan dari satu dashboard.',
+    a: 'Tempat menjalankan bot WhatsApp tanpa menyentuh kode atau menyewa server sendiri. Kamu hubungkan nomor, lalu atur balasan otomatis, chat AI, unduh media, blokir tautan, dan pesan sambutan dari satu dashboard.',
   },
   {
     q: 'Apakah Rexify resmi dari WhatsApp?',
@@ -125,11 +125,11 @@ const FAQS = [
   },
   {
     q: 'Bagaimana cara menghubungkan bot?',
-    a: 'Daftar akun, buat bot di dashboard, lalu masukkan nomor WhatsApp. Tautkan lewat QR atau pairing code dari menu Perangkat Tertaut. Bot langsung aktif setelah terhubung.',
+    a: 'Buat akun, buat bot di dashboard, lalu masukkan nomor WhatsApp. Tautkan lewat kode QR atau kode pairing dari menu Perangkat tertaut. Bot langsung aktif setelah terhubung.',
   },
   {
     q: 'Apakah data saya aman?',
-    a: 'Sesi disimpan terenkripsi di server dan hanya dipakai untuk menjalankan bot milikmu. Kamu bisa memutus perangkat kapan saja dari dashboard atau langsung dari aplikasi WhatsApp.',
+    a: 'Kredensial sesi WhatsApp disimpan di server dan hanya dipakai untuk menjalankan bot milikmu. Kamu bisa menghentikan bot dan menghapus kredensial kapan saja dari dashboard. Untuk memutus perangkat sepenuhnya, gunakan menu Perangkat tertaut di WhatsApp.',
   },
   {
     q: 'Apakah nomor saya bisa diblokir WhatsApp?',
@@ -137,7 +137,7 @@ const FAQS = [
   },
   {
     q: 'Apakah bot aktif 24 jam?',
-    a: 'Ya. Bot berjalan di server kami sehingga tetap aktif walau HP kamu mati atau kehabisan baterai, selama nomor WhatsApp masih tertaut.',
+    a: 'Ya, selama layanan berjalan normal. Bot berjalan di server kami, jadi tetap aktif walau ponselmu mati atau kehabisan baterai, asalkan nomor masih tertaut.',
   },
   {
     q: 'Berapa bot yang bisa saya hubungkan?',
@@ -237,7 +237,7 @@ export default function Landing() {
               Masuk
             </TransitionLink>
             <TransitionLink className="landing-btn landing-btn--primary" to="/register">
-              Coba Gratis
+              Mulai gratis
             </TransitionLink>
           </div>
         </div>
@@ -248,16 +248,15 @@ export default function Landing() {
           <div className="landing-container hero__inner">
             <div className="hero__copy">
               <h1 className="hero__title">
-                Bikin bot WhatsApp sendiri. Tanpa coding, tanpa ribet.
+                Buat bot WhatsApp sendiri. Tanpa coding, tanpa instalasi.
               </h1>
               <p className="hero__sub">
-                Hubungkan nomor WhatsApp kamu, atur fiturnya, dan bot kamu langsung jalan.
-                Semudah itu.
+                Hubungkan nomor WhatsApp, atur fitur yang kamu butuhkan, dan bot langsung berjalan.
               </p>
 
               <div className="hero__cta">
                 <TransitionLink className="landing-btn landing-btn--primary landing-btn--lg" to="/register">
-                  Mulai Sekarang
+                  Mulai gratis
                 </TransitionLink>
               </div>
             </div>
@@ -267,9 +266,9 @@ export default function Landing() {
           <div className="landing-container">
             <div className="landing-section__head" data-reveal>
               <span className="landing-eyebrow">Cara kerja</span>
-              <h2 className="landing-section__title">Tiga langkah, bot langsung jalan</h2>
+              <h2 className="landing-section__title">Tiga langkah, bot langsung berjalan</h2>
               <p className="landing-section__sub">
-                Tidak perlu install apa pun di komputer kamu. Semua dari browser.
+                Tidak perlu memasang aplikasi. Semua dijalankan dari browser.
               </p>
             </div>
 
@@ -291,7 +290,7 @@ export default function Landing() {
               <span className="landing-eyebrow">Fitur</span>
               <h2 className="landing-section__title">Semua yang bot kamu butuhkan</h2>
               <p className="landing-section__sub">
-                Fitur siap pakai, tinggal nyalakan dari dashboard.
+                Aktifkan fitur yang kamu butuhkan langsung dari dashboard.
               </p>
             </div>
 
@@ -315,7 +314,7 @@ export default function Landing() {
               <span className="landing-eyebrow">Harga</span>
               <h2 className="landing-section__title">Mulai gratis, upgrade kalau butuh</h2>
               <p className="landing-section__sub">
-                Trial membuka fitur inti, game, dan RPG selama 7 hari. AI dan fitur premium menyusul di Pro.
+                Trial membuka fitur inti, game, dan RPG selama 7 hari. AI dan fitur premium tersedia di paket Pro.
               </p>
             </div>
 
@@ -326,7 +325,7 @@ export default function Landing() {
                   className={plan.popular ? 'price-card price-card--popular' : 'price-card'}
                   data-reveal
                 >
-                  {plan.popular && <span className="price-card__badge">Paling Populer</span>}
+                  {plan.popular && <span className="price-card__badge">Paling populer</span>}
                   <h3 className="price-card__name">{plan.name}</h3>
                   <p className="price-card__price">
                     {plan.price} <span>{plan.period}</span>
@@ -356,7 +355,7 @@ export default function Landing() {
               <span className="landing-eyebrow">FAQ</span>
               <h2 className="landing-section__title">Pertanyaan yang sering diajukan</h2>
               <p className="landing-section__sub">
-                Belum ketemu jawabannya? Hubungi kami lewat dashboard setelah daftar.
+                Belum menemukan jawabannya? Hubungi kami lewat dashboard setelah mendaftar.
               </p>
             </div>
 
@@ -411,10 +410,10 @@ export default function Landing() {
         <div className="landing-container cta-band__inner" data-reveal>
           <div>
             <h2 className="cta-band__title">Siap punya bot WhatsApp sendiri?</h2>
-            <p className="cta-band__sub">Coba gratis selama 7 hari</p>
+            <p className="cta-band__sub">Coba gratis 7 hari</p>
           </div>
           <TransitionLink className="landing-btn landing-btn--primary landing-btn--lg" to="/register">
-            Mulai Sekarang
+            Mulai gratis
           </TransitionLink>
         </div>
       </section>
@@ -444,7 +443,7 @@ export default function Landing() {
             })}
           </nav>
           <span>
-            Dibuat dengan <IconHeart size={14} className="landing-footer__heart" /> oleh Arnov
+            Dibuat dengan <IconHeart size={14} className="landing-footer__heart" /> oleh Tim Rexify
           </span>
         </div>
       </footer>

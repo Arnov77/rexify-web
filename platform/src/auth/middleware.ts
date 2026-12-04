@@ -27,7 +27,7 @@ export async function authMiddleware(
   } catch {
     await reply.code(401).send({
       error: 'UNAUTHORIZED',
-      message: 'Token tidak valid atau kadaluarsa',
+      message: 'Sesi kamu tidak valid atau sudah kedaluwarsa. Masuk lagi',
     });
     return;
   }
@@ -35,7 +35,7 @@ export async function authMiddleware(
   if (!isUuid(payload.userId)) {
     await reply.code(401).send({
       error: 'UNAUTHORIZED',
-      message: 'Token tidak valid atau kadaluarsa',
+      message: 'Sesi kamu tidak valid atau sudah kedaluwarsa. Masuk lagi',
     });
     return;
   }
@@ -50,7 +50,7 @@ export async function authMiddleware(
   if (!user) {
     await reply.code(401).send({
       error: 'UNAUTHORIZED',
-      message: 'User tidak ditemukan',
+      message: 'Akun tidak ditemukan',
     });
     return;
   }
@@ -59,7 +59,7 @@ export async function authMiddleware(
   if ((payload.ver ?? 0) !== user.token_version) {
     await reply.code(401).send({
       error: 'UNAUTHORIZED',
-      message: 'Sesi sudah tidak berlaku, silakan masuk ulang',
+      message: 'Sesi kamu sudah berakhir. Masuk lagi untuk melanjutkan',
     });
     return;
   }
@@ -80,7 +80,7 @@ export async function authMiddleware(
   if (!authUser.email_verified && !allowedWhileUnverified) {
     await reply.code(403).send({
       error: 'EMAIL_NOT_VERIFIED',
-      message: 'Verifikasi email kamu terlebih dahulu',
+      message: 'Verifikasi emailmu dulu untuk melanjutkan',
     });
     return;
   }
@@ -88,7 +88,7 @@ export async function authMiddleware(
   if (!isAccessActive(authUser)) {
     await reply.code(403).send({
       error: 'ACCESS_EXPIRED',
-      message: 'Masa aktif plan sudah habis, silakan upgrade plan',
+      message: 'Masa aktif paket kamu sudah habis. Perpanjang paket untuk melanjutkan',
     });
     return;
   }

@@ -81,7 +81,7 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
     event.preventDefault();
 
     if (!draft.name.trim()) {
-      showToast('Nama karakter wajib diisi', 'error');
+      showToast('Nama karakter wajib diisi.', 'error');
       return;
     }
 
@@ -89,9 +89,9 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
     try {
       const updated = await updateConfig(sessionId, { aiSettings: draft });
       onChange(updated);
-      showToast('Konfigurasi AI disimpan', 'success');
+      showToast('Pengaturan AI disimpan', 'success');
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan konfigurasi AI', 'error');
+      showToast(err instanceof ApiError ? err.message : 'Gagal menyimpan pengaturan AI. Coba lagi.', 'error');
     } finally {
       setSaving(false);
     }
@@ -125,7 +125,7 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
             onChange={(event) => update('name', event.target.value)}
           />
           <p className="field__hint">
-            Mengisi <span className="mono">{'{name}'}</span> di preset persona.
+            Variabel <span className="mono">{'{name}'}</span> di preset persona memakai nama ini.
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
 
         <PresetField
           id="ai-tone"
-          label="Tone & gaya bicara"
+          label="Nada & gaya bicara"
           value={draft.tone}
           rows={4}
           presets={TONE_PRESETS}
@@ -177,25 +177,25 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
 
       <details className="ai-advanced">
         <summary className="ai-advanced__summary">
-          <span>Advanced settings</span>
+          <span>Pengaturan lanjutan</span>
           <span className="caption">
-            {hasOverride ? 'Override prompt aktif' : 'Override full prompt'}
+            {hasOverride ? 'Prompt kustom aktif' : 'Pakai prompt kustom'}
           </span>
         </summary>
         <div className="field ai-advanced__body">
           <label className="field__label" htmlFor="ai-system-prompt">
-            System prompt
+            Prompt sistem
           </label>
           <textarea
             id="ai-system-prompt"
             className="textarea"
             rows={8}
             value={draft.system_prompt}
-            placeholder="Kosongkan untuk memakai field di atas."
+            placeholder="Kosongkan untuk memakai pengaturan di atas."
             onChange={(event) => update('system_prompt', event.target.value)}
           />
           <p className="field__hint">
-            Kalau diisi, seluruh field di atas dilewati dan prompt ini yang dipakai penuh.
+            Kalau diisi, pengaturan di atas diabaikan dan prompt ini dipakai sepenuhnya.
           </p>
         </div>
       </details>

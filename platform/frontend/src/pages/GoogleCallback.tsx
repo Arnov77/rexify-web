@@ -16,7 +16,7 @@ export default function GoogleCallback() {
 
   useEffect(() => {
     if (!code) {
-      setError('Login Google tidak selesai. Coba lagi dari halaman masuk.');
+      setError('Masuk dengan Google tidak selesai. Coba lagi dari halaman masuk.');
       return;
     }
     if (exchanged.current === code) return;
@@ -35,7 +35,7 @@ export default function GoogleCallback() {
         await refresh();
         navigate('/dashboard', { replace: true });
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : 'Gagal menyelesaikan login Google.');
+        setError(err instanceof ApiError ? err.message : 'Gagal menyelesaikan masuk dengan Google.');
       }
     })();
   }, [code, refresh, navigate]);
@@ -58,7 +58,7 @@ export default function GoogleCallback() {
           </>
         ) : (
           <p className="auth-subtitle" role="status">
-            Menyelesaikan login Google…
+            Menyelesaikan masuk dengan Google…
           </p>
         )}
       </div>

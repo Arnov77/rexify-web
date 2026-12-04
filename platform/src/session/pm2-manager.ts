@@ -41,7 +41,7 @@ const LINKED_ENTRIES: LinkedEntry[] = [
 export class SessionQuotaExceededError extends Error {
   readonly code = 'SESSION_QUOTA_EXCEEDED';
 
-  constructor(message = 'Kuota session untuk plan ini sudah penuh') {
+  constructor(message = 'Kuota bot untuk paket ini sudah penuh') {
     super(message);
     this.name = 'SessionQuotaExceededError';
   }

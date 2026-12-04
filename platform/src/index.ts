@@ -84,7 +84,7 @@ async function main(): Promise<void> {
     timeWindow: '1 minute',
     errorResponseBuilder: () => ({
       error: 'RATE_LIMIT_EXCEEDED',
-      message: 'Terlalu banyak request, coba lagi sebentar.',
+      message: 'Terlalu banyak permintaan. Coba lagi sebentar lagi.',
     }),
   });
 

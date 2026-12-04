@@ -222,7 +222,7 @@ export async function addAutoReplyRule(
   const [validated] = validateAutoReply([rule]);
 
   if (!validated) {
-    throw new ValidationError('auto reply tidak valid');
+    throw new ValidationError('Balasan otomatis tidak valid');
   }
 
   const created: AutoReplyRule = { ...validated, id: validated.id || randomUUID() };
