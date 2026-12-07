@@ -3,6 +3,7 @@ import Button from '../ui/Button';
 import Input from '../ui/Input';
 import { IconClose } from '../icons';
 import { ApiError } from '../../lib/api';
+import { overlayClose, useDialogTrap } from '../../lib/useDialogTrap';
 import { createSession } from '../../lib/sessions';
 import type { ConnectMode } from '../../lib/types';
 import '../../styles/dialog.css';
@@ -25,11 +26,10 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const labelRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useDialogTrap<HTMLFormElement>(onClose);
 
   useEffect(() => {
-    labelRef.current?.focus();
-
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose();
     }
@@ -51,6 +51,8 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
     const digits = phone.replace(/\D/g, '');
     if (digits.length < 10) {
       setPhoneError('Nomor minimal 10 digit angka');
+      // Fokus ke field bermasalah supaya user langsung tahu mana yang harus dibetulkan.
+      phoneRef.current?.focus();
       return;
     }
 
@@ -72,8 +74,14 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
   }
 
   return (
-    <div className="dialog-overlay" role="presentation">
+    <div
+      className="dialog-overlay"
+      role="presentation"
+      onClick={(event) => overlayClose(event, onClose)}
+    >
       <form
+        ref={dialogRef}
+        tabIndex={-1}
         className="dialog add-session"
         role="dialog"
         aria-modal="true"
@@ -96,15 +104,16 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
         </div>
 
         <Input
-          ref={labelRef}
           label="Nama bot (opsional)"
           placeholder="Contoh: Bot Utama"
           value={label}
           onChange={(event) => setLabel(event.target.value)}
+          autoComplete="off"
           maxLength={60}
         />
 
         <Input
+          ref={phoneRef}
           label="Nomor WhatsApp"
           placeholder="628123456789"
           hint="Gunakan format internasional tanpa +"
@@ -113,6 +122,7 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
           onChange={(event) => handlePhoneChange(event.target.value)}
           inputMode="numeric"
           autoComplete="tel"
+          spellCheck={false}
           maxLength={15}
           required
         />

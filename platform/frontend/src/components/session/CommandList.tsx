@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../ui/Button';
 import type { CommandCatalog, CommandEntry, CommandPreset } from '../../lib/types';
 
@@ -73,9 +73,50 @@ export default function CommandList({
   onRefresh,
 }: CommandListProps) {
   const searchId = useId();
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('all');
-  const [page, setPage] = useState(1);
+  // Search/kategori/halaman hidup di URL: refresh + share link tidak menghilangkan state.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get('q') ?? '';
+  const category = searchParams.get('cat') ?? 'all';
+  const [pageParam, setPageParam] = useState(1);
+  const page = Number(searchParams.get('page')) || pageParam;
+
+  function updateParams(next: { q?: string; cat?: string; page?: number }) {
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next.q !== undefined) {
+          if (next.q) params.set('q', next.q);
+          else params.delete('q');
+        }
+        if (next.cat !== undefined) {
+          if (next.cat !== 'all') params.set('cat', next.cat);
+          else params.delete('cat');
+        }
+        if (next.page !== undefined) {
+          if (next.page > 1) params.set('page', String(next.page));
+          else params.delete('page');
+        }
+        return params;
+      },
+      { replace: true },
+    );
+  }
+
+  function setQuery(value: string): void {
+    setPageParam(1);
+    // Jangan trim saat mengetik: user masih menulis spasi antar kata.
+    updateParams({ q: value, page: 1 });
+  }
+
+  function setCategory(value: string): void {
+    setPageParam(1);
+    updateParams({ cat: value, page: 1 });
+  }
+
+  function setPage(value: number): void {
+    setPageParam(value);
+    updateParams({ page: value });
+  }
 
   const disabledSet = useMemo(() => new Set(disabled), [disabled]);
 
@@ -275,7 +316,7 @@ export default function CommandList({
             variant="ghost"
             size="sm"
             disabled={safePage <= 1}
-            onClick={() => setPage((current) => Math.max(1, current - 1))}
+            onClick={() => setPage(Math.max(1, safePage - 1))}
           >
             Sebelumnya
           </Button>
@@ -286,7 +327,7 @@ export default function CommandList({
             variant="ghost"
             size="sm"
             disabled={safePage >= totalPages}
-            onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+            onClick={() => setPage(Math.min(totalPages, safePage + 1))}
           >
             Berikutnya
           </Button>

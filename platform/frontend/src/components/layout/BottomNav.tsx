@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { IconBilling, IconDashboard, IconLogout, IconMoon, IconSun, IconUser } from '../icons';
+import ConfirmLogout from './ConfirmLogout';
 import type { Theme } from '../../lib/useTheme';
 
 interface BottomNavProps {
@@ -52,10 +53,10 @@ export default function BottomNav({ theme, onToggleTheme, onLogout }: BottomNavP
         <span>Tema</span>
       </button>
 
-      <button type="button" className="bottom-nav__item" onClick={onLogout}>
+      <ConfirmLogout className="bottom-nav__item" onLogout={onLogout}>
         <IconLogout size={22} />
         <span>Keluar</span>
-      </button>
+      </ConfirmLogout>
     </nav>
   );
 }

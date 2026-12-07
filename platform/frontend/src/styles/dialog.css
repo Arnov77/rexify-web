@@ -8,6 +8,13 @@
   background: var(--color-overlay);
   backdrop-filter: blur(var(--overlay-blur));
   animation: overlay-in var(--duration-base) var(--ease-enter);
+  /* Scroll di dalam modal jangan menyambung ke halaman belakang. */
+  overscroll-behavior: contain;
+}
+
+/* Modal terbuka: kunci scroll halaman belakang. */
+body:has(.dialog-overlay) {
+  overflow: hidden;
 }
 
 .dialog {

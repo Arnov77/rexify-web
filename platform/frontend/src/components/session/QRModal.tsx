@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button';
 import { IconClose } from '../icons';
 import { getToken } from '../../lib/api';
+import { overlayClose, useDialogTrap } from '../../lib/useDialogTrap';
 import '../../styles/dialog.css';
 import '../../styles/modal-qr.css';
 
@@ -12,14 +13,14 @@ type ConnectMode = 'qr' | 'pairing';
 const QR_STEPS = [
   'Buka WhatsApp di ponselmu',
   'Ketuk ⋮ (tiga titik) → Perangkat tertaut',
-  'Ketuk "Tautkan perangkat"',
+  'Ketuk “Tautkan perangkat”',
   'Arahkan kamera ke kode QR di bawah',
 ];
 
 const PAIRING_STEPS = [
   'Buka WhatsApp di ponselmu',
   'Ketuk ⋮ (tiga titik) → Perangkat tertaut',
-  'Ketuk "Tautkan dengan nomor telepon"',
+  'Ketuk “Tautkan dengan nomor telepon”',
   'Masukkan 8 digit kode di bawah',
 ];
 
@@ -57,11 +58,14 @@ export default function QRModal({
   const [mode, setMode] = useState<ConnectMode>(connectMode);
   const [pairingCode, setPairingCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const cancelRef = useRef<HTMLButtonElement>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Handler socket membaca status terkini lewat ref, bukan state yang ter-capture saat mount.
   const statusRef = useRef<QRStatus>('waiting');
   const openedAt = useRef(Date.now());
+  // Fokus awal ke judul dialog (bukan tombol Batal), supaya urutan baca screen reader
+  // mulai dari instruksi. Judul diberi tabIndex={-1} agar bisa menerima fokus.
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const dialogRef = useDialogTrap<HTMLDivElement>(onClose, { initialFocus: titleRef });
 
   useEffect(() => {
     statusRef.current = status;
@@ -179,8 +183,6 @@ export default function QRModal({
   }, [sessionId, onConnected]);
 
   useEffect(() => {
-    cancelRef.current?.focus();
-
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose();
     }
@@ -190,15 +192,20 @@ export default function QRModal({
   }, [onClose]);
 
   return (
-    <div className="dialog-overlay" role="presentation">
+    <div
+      className="dialog-overlay"
+      role="presentation"
+      onClick={(event) => overlayClose(event, onClose)}
+    >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="dialog qr-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="qr-modal-title"
       >
         <button
-          ref={cancelRef}
           type="button"
           className="qr-modal__cancel"
           onClick={onClose}
@@ -207,7 +214,7 @@ export default function QRModal({
           Batal
         </button>
 
-        <h2 className="qr-modal__title" id="qr-modal-title">
+        <h2 ref={titleRef} tabIndex={-1} className="qr-modal__title" id="qr-modal-title">
           Hubungkan WhatsApp
         </h2>
         <p className="qr-modal__hint">Ikuti langkah berikut untuk menghubungkan WhatsApp ke {sessionLabel}.</p>
@@ -223,6 +230,10 @@ export default function QRModal({
         {mode === 'pairing' ? (
           <div className="pairing-code">
             <p className="pairing-code__value mono">{pairingCode ?? '········'}</p>
+            {/* Feedback salin dibacakan screen reader, bukan perubahan tombol diam-diam. */}
+            <span className="sr-only" role="status" aria-live="polite">
+              {copied ? 'Kode tersalin' : ''}
+            </span>
             <Button
               variant="secondary"
               size="sm"

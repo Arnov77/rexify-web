@@ -12,6 +12,7 @@ import {
 } from '../icons';
 import type { SessionTab } from '../../lib/types';
 import { planBadge } from '../../lib/plan';
+import ConfirmLogout from './ConfirmLogout';
 import SupportLinks from './SupportLinks';
 import type { Theme } from '../../lib/useTheme';
 
@@ -181,15 +182,14 @@ export default function Sidebar({
           )}
         </button>
 
-        <button
-          type="button"
+        <ConfirmLogout
           className="nav-item"
-          onClick={onLogout}
+          onLogout={onLogout}
           title={collapsed ? 'Keluar' : undefined}
         >
           <IconLogout />
           {!collapsed && <span className="nav-item__label">Keluar</span>}
-        </button>
+        </ConfirmLogout>
 
         {!collapsed && (
           <p className="sidebar__account mono" title={userEmail}>
