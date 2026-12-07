@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { authMiddleware } from '../auth/middleware';
+import { authMiddleware, authMiddlewareAllowExpired } from '../auth/middleware';
 import { pool } from '../db';
 import { cancelCharge, chargeQris, verifyWebhookSignature } from './midtrans';
 import { BILLING_PLANS, isBillingPlan, type BillingPlan } from './plans';
@@ -209,8 +209,9 @@ export default async function billingRoutes(app: FastifyInstance): Promise<void>
   });
 
   // Endpoint berbayar butuh JWT; scope terpisah supaya webhook di atas tetap publik.
+  // AllowExpired: user dengan masa aktif habis tetap boleh membayar perpanjangan.
   await app.register(async (instance) => {
-    instance.addHook('onRequest', authMiddleware);
+    instance.addHook('onRequest', authMiddlewareAllowExpired);
 
     instance.post('/api/billing/charge', async (request, reply) => {
       const body = (request.body ?? {}) as ChargeBody;

@@ -28,6 +28,7 @@ npm start
 | `JWT_SECRET` | ya | minimal 32 karakter |
 | `PORT` | tidak | default 3000 |
 | `REX_API_KEY` | tidak | di-inject ke `config.json` tiap instance sebagai `token.rex` |
+| `JEREXD_API_KEY` | tidak | di-inject ke `config.json` tiap instance sebagai `token.jerexd` (fallback kalau user tidak mengisi key sendiri) |
 | `REXIFY_ROOT` | tidak | default `/home/rexify`; berisi `core/` dan `instances/` |
 
 ## Endpoint

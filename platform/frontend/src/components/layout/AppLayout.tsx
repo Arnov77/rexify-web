@@ -70,7 +70,13 @@ export default function AppLayout({
       />
 
       <div className="app-main">
-        <Topbar title={title} userEmail={userEmail} onMenuToggle={toggleSidebar} />
+        <Topbar
+          title={title}
+          userEmail={userEmail}
+          plan={plan}
+          trialEndsAt={trialEndsAt}
+          onMenuToggle={toggleSidebar}
+        />
         <main className="content">{children}</main>
       </div>
 

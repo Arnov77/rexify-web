@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { forcedDisabledFilesForPlan } from './access';
-import { commandAccessFor } from './plans';
+import { categoryMinPlanFor, planRank } from './plans';
 import { pool } from '../db';
 import { instanceConfigPath } from '../paths';
 import type { BotConfigFile } from '../types/config';
@@ -40,7 +40,7 @@ export async function generateConfig(sessionId: string): Promise<BotConfigFile> 
   const cs = config.customSettings;
   // Sewa bot adalah fitur plan berbayar. Untuk free, tulis blok sewa mati supaya runner
   // core (yang berjalan terpisah dari plugin) tidak pernah mengeluarkan bot dari grup.
-  const sewaAllowed = commandAccessFor(plan).keepCategories?.includes('sewa') ?? true;
+  const sewaAllowed = planRank(plan) >= planRank(categoryMinPlanFor('sewa'));
 
   const file: BotConfigFile = {
     ...base,
@@ -85,12 +85,12 @@ export async function generateConfig(sessionId: string): Promise<BotConfigFile> 
         }
       : { enabled: false, packages: [], info: '' },
     tz: cs.tz || 'Asia/Jakarta',
-    // token.rex: pakai key user kalau diisi, fallback ke env platform.
-    // token.jerexd: dibuka untuk semua plan. Yang di-gate per plan adalah fitur premiumnya
+    // token.rex / token.jerexd: pakai key user kalau diisi, fallback ke env platform.
+    // token.jerexd dibuka untuk semua plan. Yang di-gate per plan adalah fitur premiumnya
     // (lihat PLAN_FORCED_DISABLED_FILES), bukan seluruh akses API.
     token: {
       rex: cs.token_rex || process.env.REX_API_KEY || '',
-      jerexd: process.env.JEREXD_API_KEY || '',
+      jerexd: cs.token_jerexd || process.env.JEREXD_API_KEY || '',
     },
     git: {
       name: cs.git_name ? [cs.git_name] : [''],

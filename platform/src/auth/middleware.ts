@@ -16,10 +16,11 @@ const UNVERIFIED_ALLOWED = new Set([
 ]);
 
 // User dibaca ulang dari DB tiap request supaya perubahan plan langsung berlaku.
-export async function authMiddleware(
+// Fungsi inti: validasi JWT + ambil user. Return null kalau sudah membalas error.
+async function authenticate(
   request: FastifyRequest,
   reply: FastifyReply,
-): Promise<void> {
+): Promise<AuthUser | null> {
   let payload: JWTPayload;
 
   try {
@@ -29,7 +30,7 @@ export async function authMiddleware(
       error: 'UNAUTHORIZED',
       message: 'Sesi kamu tidak valid atau sudah kedaluwarsa. Masuk lagi',
     });
-    return;
+    return null;
   }
 
   if (!isUuid(payload.userId)) {
@@ -37,7 +38,7 @@ export async function authMiddleware(
       error: 'UNAUTHORIZED',
       message: 'Sesi kamu tidak valid atau sudah kedaluwarsa. Masuk lagi',
     });
-    return;
+    return null;
   }
 
   const { rows } = await pool.query<UserRow & { google_id: string | null }>(
@@ -52,7 +53,7 @@ export async function authMiddleware(
       error: 'UNAUTHORIZED',
       message: 'Akun tidak ditemukan',
     });
-    return;
+    return null;
   }
 
   // Token yang diterbitkan sebelum ganti/reset password langsung ditolak.
@@ -61,7 +62,7 @@ export async function authMiddleware(
       error: 'UNAUTHORIZED',
       message: 'Sesi kamu sudah berakhir. Masuk lagi untuk melanjutkan',
     });
-    return;
+    return null;
   }
 
   const authUser: AuthUser = {
@@ -82,8 +83,19 @@ export async function authMiddleware(
       error: 'EMAIL_NOT_VERIFIED',
       message: 'Verifikasi emailmu dulu untuk melanjutkan',
     });
-    return;
+    return null;
   }
+
+  return authUser;
+}
+
+// Default: blokir user yang masa aktifnya habis.
+export async function authMiddleware(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
+  const authUser = await authenticate(request, reply);
+  if (!authUser) return;
 
   if (!isAccessActive(authUser)) {
     await reply.code(403).send({
@@ -92,6 +104,18 @@ export async function authMiddleware(
     });
     return;
   }
+
+  request.user = authUser;
+}
+
+// Varian untuk billing: user expired tetap boleh melihat paket dan membayar
+// (charge/status/transaksi) supaya bisa memperpanjang sendiri, tanpa CS.
+export async function authMiddlewareAllowExpired(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
+  const authUser = await authenticate(request, reply);
+  if (!authUser) return;
 
   request.user = authUser;
 }

@@ -40,73 +40,71 @@ export function sessionQuotaFor(plan: string): number {
   return limits ? limits.sessions : 0;
 }
 
-export interface CommandAccess {
-  // Kategori plugin yang boleh dipakai; `null` = semua kategori.
-  keepCategories: string[] | null;
-}
-
-// Kategori dasar plan free. Game, RPG, dan mini-app dibuka atas permintaan produk:
-// isi mini-app adalah game lokal (2048, snake, dst) plus dashboard RPG (rpgui), tanpa
-// biaya API, jadi mematikannya cuma memotong fitur tanpa menghemat apa pun.
-// `fun` dan `generator` juga dibuka; fitur premium di dalamnya tetap di-gate lewat
-// PLAN_FORCED_DISABLED_FILES (mis. generator/viuprem).
-const FREE_CATEGORIES = [
-  'group',
-  'info',
-  'tools',
-  'search',
-  'sticker',
-  'downloader',
-  'premium',
-  'games',
-  'game',
-  'rpg',
-  'mini-app',
-  'fun',
-  'generator',
-];
-
-// Gating command per plan: free dapat fitur inti, pro menambah AI/manga/sewa bot,
-// enterprise membuka semua. Plugin `owner` tetap terkunci untuk semua plan lewat flag
-// `locked`.
-export const PLAN_COMMANDS: Record<PlanName, CommandAccess> = {
-  free: { keepCategories: FREE_CATEGORIES },
-  // Ditulis sebagai free + tambahan supaya pro tidak mungkin kehilangan kategori yang
-  // dimiliki free (sebelumnya pro justru tidak punya games/game/rpg).
-  pro: {
-    keepCategories: [...FREE_CATEGORIES, 'ai', 'manga', 'sewa'],
-  },
-  enterprise: { keepCategories: null },
+// ===== Gating command: satu sumber kebenaran =====
+// Setiap kategori & file punya plan minimum. Kategori tak dikenal default 'pro'
+// (fail-closed: kategori baru tidak otomatis terbuka buat free — daftarkan di sini
+// kalau memang gratis). Plan tak dikenal = free (fail closed juga).
+export const PLAN_RANK: Record<PlanName, number> = {
+  free: 0,
+  pro: 1,
+  enterprise: 2,
 };
 
-// Plan tak dikenal diperlakukan seperti free (fail closed: jangan buka fitur karena typo).
-export function commandAccessFor(plan: string): CommandAccess {
-  return PLAN_COMMANDS[plan as PlanName] ?? PLAN_COMMANDS.free;
+export function planRank(plan: string): number {
+  return PLAN_RANK[plan as PlanName] ?? PLAN_RANK.free;
 }
 
-// Plugin jerexd yang di core ditandai `plugin.premium = true` (butuh premium bot).
-// Token jerexd-nya sendiri dibuka untuk semua plan, jadi yang dimatikan untuk free cuma
-// fitur premiumnya: tanpa ini, kuota API jerexd tetap bisa kepakai lewat `.addprem`.
-// 3 plugin ai di bawah juga sudah tercakup PLAN_FORCED_DISABLED_CATEGORIES.free, tapi
-// didaftar ulang supaya aturan "fitur premium jerexd" tetap utuh kalau kategori ai berubah.
-export const PLAN_FORCED_DISABLED_FILES: Record<PlanName, string[]> = {
-  free: [
-    'plugins/ai/img2video.js',
-    'plugins/ai/suno.js',
-    'plugins/ai/vclone.js',
-    'plugins/generator/viuprem.js',
-    'plugins/tools/ambulk.js',
-    'plugins/tools/amgen.js',
-    'plugins/tools/cekevo.js',
-    'plugins/tools/cekmb.js',
-    'plugins/tools/cekprime.js',
-    'plugins/tools/gemini-plus.js',
-    'plugins/tools/reactch.js',
-  ],
-  pro: [],
-  enterprise: [],
+const CATEGORY_MIN_PLAN: Record<string, PlanName> = {
+  // Gratis.
+  group: 'free',
+  info: 'free',
+  tools: 'free',
+  search: 'free',
+  sticker: 'free',
+  downloader: 'free',
+  // Plugin jerexd premium.js/redeem.js gratis; fitur premiumnya digate per-file
+  // lewat FILE_MIN_PLAN (plugin jerexd lain tinggal di kategori ai/tools/generator).
+  premium: 'free',
+  games: 'free',
+  game: 'free',
+  rpg: 'free',
+  'mini-app': 'free',
+  fun: 'free',
+  generator: 'free',
+  // Berbayar.
+  ai: 'pro',
+  manga: 'pro',
+  sewa: 'pro',
+  // Khusus paket tertinggi (behavior lama: hanya enterprise yang membuka ini).
+  rpg2: 'enterprise',
+  lainnya: 'enterprise',
+  // Plugin owner dikunci flag `locked`, bukan lewat plan; enterprise saja demi aman.
+  owner: 'enterprise',
 };
 
-export function forcedDisabledFileListFor(plan: string): string[] {
-  return PLAN_FORCED_DISABLED_FILES[plan as PlanName] ?? PLAN_FORCED_DISABLED_FILES.free;
+// File → plan minimum: fitur premium di dalam kategori gratis (jerexd & lainnya).
+export const FILE_MIN_PLAN: Record<string, PlanName> = {
+  'plugins/ai/img2video.js': 'pro',
+  'plugins/ai/suno.js': 'pro',
+  'plugins/ai/vclone.js': 'pro',
+  'plugins/generator/viuprem.js': 'pro',
+  'plugins/tools/ambulk.js': 'pro',
+  'plugins/tools/amgen.js': 'pro',
+  'plugins/tools/cekevo.js': 'pro',
+  'plugins/tools/cekmb.js': 'pro',
+  'plugins/tools/cekprime.js': 'pro',
+  'plugins/tools/gemini-plus.js': 'pro',
+  'plugins/tools/reactch.js': 'pro',
+};
+
+export function categoryMinPlanFor(category: string): PlanName {
+  return CATEGORY_MIN_PLAN[category] ?? 'pro';
+}
+
+export function minPlanForEntry(entry: { category: string; file: string }): PlanName {
+  return FILE_MIN_PLAN[entry.file] ?? categoryMinPlanFor(entry.category);
+}
+
+export function isEntryAvailableForPlan(plan: string, entry: { category: string; file: string }): boolean {
+  return planRank(plan) >= planRank(minPlanForEntry(entry));
 }

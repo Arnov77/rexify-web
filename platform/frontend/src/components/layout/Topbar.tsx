@@ -1,6 +1,10 @@
+import { planBadge } from '../../lib/plan';
+
 interface TopbarProps {
   title: string;
   userEmail: string;
+  plan: string;
+  trialEndsAt: string | null;
   onMenuToggle: () => void;
 }
 
@@ -11,7 +15,9 @@ function initials(email: string): string {
   return letters.toUpperCase();
 }
 
-export default function Topbar({ title, userEmail, onMenuToggle }: TopbarProps) {
+export default function Topbar({ title, userEmail, plan, trialEndsAt, onMenuToggle }: TopbarProps) {
+  const badge = planBadge(plan, trialEndsAt);
+
   return (
     <header className="topbar">
       {/* Hamburger hanya tampil di mobile (lihat layout.css). */}
@@ -38,6 +44,8 @@ export default function Topbar({ title, userEmail, onMenuToggle }: TopbarProps) 
       <h1 className="topbar__title">{title}</h1>
 
       <div className="topbar__user">
+        {/* Badge plan nempel di sisi user — perbedaan free/paid keliatan di setiap halaman. */}
+        <span className={badge.className}>{badge.label}</span>
         <span className="topbar__email caption">{userEmail}</span>
         <span className="topbar__avatar" aria-hidden="true">
           {initials(userEmail)}

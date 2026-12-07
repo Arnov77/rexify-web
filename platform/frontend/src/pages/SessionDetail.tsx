@@ -50,7 +50,7 @@ import type {
 } from '../lib/types';
 import '../styles/detail.css';
 
-type SecretKey = 'token_rex' | 'git_token';
+type SecretKey = 'token_rex' | 'token_jerexd' | 'git_token';
 
 interface SecretFieldProps {
   label: string;
@@ -441,6 +441,7 @@ export default function SessionDetail() {
   const [changingPhone, setChangingPhone] = useState(false);
   const [showSecret, setShowSecret] = useState<Record<SecretKey, boolean>>({
     token_rex: false,
+    token_jerexd: false,
     git_token: false,
   });
 
@@ -1142,6 +1143,14 @@ export default function SessionDetail() {
                         }
                         onChange={(value) => updateSetting('token_rex', value)}
                         onToggle={() => toggleSecret('token_rex')}
+                      />
+                      <SecretField
+                        label="Jerexd API Key"
+                        value={settings.token_jerexd}
+                        visible={showSecret.token_jerexd}
+                        hint="Key dari api.jerexd.my.id. Kosongkan untuk pakai key default platform."
+                        onChange={(value) => updateSetting('token_jerexd', value)}
+                        onToggle={() => toggleSecret('token_jerexd')}
                       />
                       <Input
                         label="GitHub username"

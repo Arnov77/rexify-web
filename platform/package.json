@@ -34,5 +34,9 @@
     "@types/qrcode": "^1",
     "@types/ws": "^8.18.2",
     "tsx": "^4"
+  },
+  "allowScripts": {
+    "bcrypt@5.1.1": true,
+    "esbuild@0.28.2": true
   }
 }

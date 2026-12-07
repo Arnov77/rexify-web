@@ -1,15 +1,10 @@
 import type { CommandCatalog, CommandEntry } from '../types/config';
 import { getCommandCatalog } from './catalog';
-import { commandAccessFor, forcedDisabledFileListFor } from './plans';
+import { isEntryAvailableForPlan, minPlanForEntry, planRank } from './plans';
 
+// Sumber kebenaran gating command: config/plans.ts (minPlan per kategori + per file).
 // Entry katalog boleh dipakai plan ini? Plugin `locked` (owner/rowner) dikunci flag sendiri.
-// File yang masuk force-disable plan (fitur premium) juga dianggap tidak tersedia, supaya
-// dashboard tidak menampilkan toggle yang sebenarnya tidak akan dijalankan bot.
-export function isEntryAvailableForPlan(plan: string, entry: CommandEntry): boolean {
-  if (forcedDisabledFileListFor(plan).includes(entry.file)) return false;
-  const keep = commandAccessFor(plan).keepCategories;
-  return keep === null || keep.includes(entry.category);
-}
+export { isEntryAvailableForPlan };
 
 // Set file per plan dihitung sekali per katalog; katalog baru = cache baru.
 const fileSetCache = new WeakMap<CommandCatalog, Map<string, Set<string>>>();
@@ -28,25 +23,22 @@ export function allowedFileSetForPlan(plan: string): Set<string> {
 
   const files = new Set(
     catalog.commands
-      .filter((entry) => isEntryAvailableForPlan(plan, entry))
-      .map((entry) => entry.file),
+      .filter((entry: CommandEntry) => isEntryAvailableForPlan(plan, entry))
+      .map((entry: CommandEntry) => entry.file),
   );
   perPlan.set(plan, files);
   return files;
 }
 
-// File yang wajib dimatikan untuk plan ini walau user tidak mematikannya. Sumbernya
-// keepCategories (kategori di luar plan) + daftar file eksplisit (fitur premium jerexd).
-// `locked` dikecualikan: mematikan plugin owner akan mengunci pemilik bot dari command-nya
-// sendiri, dan core sudah menggating-nya lewat plugin.owner.
+// File yang wajib dimatikan untuk plan ini walau user tidak mematikannya:
+// entry yang minPlan-nya di atas plan user. `locked` dikecualikan: mematikan plugin
+// owner akan mengunci pemilik bot dari command-nya sendiri, dan core sudah
+// menggating-nya lewat plugin.owner.
 export function forcedDisabledFilesForPlan(plan: string): string[] {
-  const keep = commandAccessFor(plan).keepCategories;
-  const byCategory =
-    keep === null
-      ? []
-      : getCommandCatalog()
-          .commands.filter((entry) => !keep.includes(entry.category) && !entry.locked)
-          .map((entry) => entry.file);
-
-  return [...byCategory, ...forcedDisabledFileListFor(plan)];
+  const rank = planRank(plan);
+  return getCommandCatalog()
+    .commands.filter(
+      (entry: CommandEntry) => !entry.locked && rank < planRank(minPlanForEntry(entry)),
+    )
+    .map((entry: CommandEntry) => entry.file);
 }

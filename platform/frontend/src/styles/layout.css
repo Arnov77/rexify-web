@@ -170,6 +170,12 @@
   white-space: nowrap;
 }
 
+/* Override di topbar: badge duduk sejajar email + avatar, tanpa margin sidebar. */
+.topbar__user .plan-badge {
+  align-self: center;
+  margin: 0;
+}
+
 .plan-badge--free {
   background: var(--color-warning-muted);
   color: var(--color-warning);

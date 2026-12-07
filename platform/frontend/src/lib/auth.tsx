@@ -58,15 +58,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setToken(null);
       }
       // 403 EMAIL_NOT_VERIFIED bukan plan habis: user harus ke halaman verifikasi.
+      // ACCESS_EXPIRED: user tetap punya data profil (dipakai halaman billing untuk bayar).
       if (
         err instanceof ApiError &&
         err.status === 403 &&
         err.code !== 'EMAIL_NOT_VERIFIED'
       ) {
         setAccessExpired(true);
+        if (err.code !== 'ACCESS_EXPIRED') {
+          setUser(null);
+          setLimits(null);
+        }
+      } else {
+        setUser(null);
+        setLimits(null);
       }
-      setUser(null);
-      setLimits(null);
     } finally {
       setLoading(false);
     }

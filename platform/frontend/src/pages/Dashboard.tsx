@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AppLayout from '../components/layout/AppLayout';
+import NoBotUpsell from '../components/dashboard/NoBotUpsell';
 import AddSessionModal from '../components/session/AddSessionModal';
 import ConsolePanel from '../components/session/ConsolePanel';
 import QRModal from '../components/session/QRModal';
 import SessionCard from '../components/session/SessionCard';
 import Button from '../components/ui/Button';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import EmptyState from '../components/ui/EmptyState';
 import { useToast } from '../components/ui/Toast';
-import { IconPlus, IconSessions } from '../components/icons';
+import { IconPlus } from '../components/icons';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
@@ -254,16 +254,10 @@ export default function Dashboard() {
           Memuat bot…
         </p>
       ) : sessions.length === 0 ? (
-        <EmptyState
-          icon={<IconSessions size={48} />}
-          title="Belum ada bot"
-          text="Buat bot pertama, lalu hubungkan nomor WhatsApp."
-          action={
-            <Button onClick={() => setAddOpen(true)}>
-              <IconPlus size={16} />
-              Buat bot
-            </Button>
-          }
+        <NoBotUpsell
+          plan={user?.plan ?? 'free'}
+          quota={quota || 1}
+          onCreate={() => setAddOpen(true)}
         />
       ) : (
         <div className="session-grid">

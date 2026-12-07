@@ -327,6 +327,86 @@
   margin-top: var(--space-sm);
 }
 
+/* Upsell saat belum ada bot — referensi pola Zireku (gateway hero) */
+.no-bot-upsell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.no-bot-upsell__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.no-bot-upsell__icon {
+  color: var(--color-primary);
+}
+
+.no-bot-upsell__title {
+  font-size: var(--text-heading);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.no-bot-upsell__text {
+  font-size: var(--text-body);
+  color: var(--color-text-secondary);
+  max-width: 48ch;
+}
+
+.no-bot-upsell__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.no-bot-upsell__quota {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-xs);
+}
+
+.no-bot-upsell__quota a {
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+}
+
+.no-bot-upsell__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+}
+
+.no-bot-upsell__item {
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.no-bot-upsell__item-title {
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2xs);
+}
+
+.no-bot-upsell__item-text {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
 
 /* Notice inline */
 .notice {
