@@ -56,7 +56,12 @@ export default async function qrServer(app: FastifyInstance): Promise<void> {
   app.get('/api/ws/qr/:sessionId', { websocket: true }, (connection: SocketStream, request) => {
     const socket = connection.socket;
     const { sessionId } = request.params as { sessionId: string };
-    const token = (request.query as { token?: string } | undefined)?.token;
+    // Token lewat subprotocol header upgrade (bearer.<jwt>), bukan query string.
+    const token = String(request.headers['sec-websocket-protocol'] ?? '')
+      .split(',')
+      .map((p) => p.trim())
+      .find((p) => p.startsWith('bearer.'))
+      ?.slice('bearer.'.length);
 
     const send = (message: WsMessage): void => {
       if (socket.readyState !== SOCKET_OPEN) return;

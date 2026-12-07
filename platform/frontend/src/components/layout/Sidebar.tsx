@@ -80,8 +80,7 @@ export default function Sidebar({
       <nav className="sidebar__nav" aria-label="Navigasi utama">
         {!collapsed && <p className="sidebar__section">Menu utama</p>}
         <NavLink
-          to="/"
-          end
+          to="/dashboard"
           className={({ isActive }) => (isActive ? 'nav-item nav-item--active' : 'nav-item')}
           title={collapsed ? 'Dashboard' : undefined}
           onClick={onNavigate}

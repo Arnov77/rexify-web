@@ -417,7 +417,13 @@ export default async function logServer(app: FastifyInstance): Promise<void> {
   app.get('/api/ws/logs/:sessionId', { websocket: true }, (connection: SocketStream, request) => {
     const socket = connection.socket;
     const { sessionId } = request.params as { sessionId: string };
-    const token = (request.query as { token?: string } | undefined)?.token;
+    // Token lewat subprotocol header upgrade (bearer.<jwt>), bukan query string —
+    // token di URL nyangkut di log proxy/server.
+    const token = String(request.headers['sec-websocket-protocol'] ?? '')
+      .split(',')
+      .map((p) => p.trim())
+      .find((p) => p.startsWith('bearer.'))
+      ?.slice('bearer.'.length);
 
     const send = (message: LogMessage): void => {
       if (socket.readyState !== SOCKET_OPEN) return;

@@ -407,6 +407,13 @@
   color: var(--color-text-secondary);
 }
 
+/* Indikator status bot usang (poll dashboard gagal beruntun) */
+.status-stale {
+  color: var(--color-warning);
+  font-weight: var(--weight-medium);
+  margin-right: var(--space-xs);
+}
+
 
 /* Notice inline */
 .notice {

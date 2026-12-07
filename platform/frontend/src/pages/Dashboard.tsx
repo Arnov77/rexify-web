@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AppLayout from '../components/layout/AppLayout';
 import NoBotUpsell from '../components/dashboard/NoBotUpsell';
 import AddSessionModal from '../components/session/AddSessionModal';
@@ -96,11 +96,17 @@ export default function Dashboard() {
 
   // Segarkan hanya kolom status: daftar bot + jumlah plugin tidak perlu di-fetch ulang,
   // dan hasil reconcile dari server (mis. 'connecting' → 'active') langsung terpakai.
+  // Poll gagal beruntun → tandai status usang, jangan biarkan kartu terbaca fresh.
+  const [statusStale, setStatusStale] = useState(false);
+  const pollFailures = useRef(0);
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       void (async () => {
         try {
           const fresh = await listSessions();
+          pollFailures.current = 0;
+          setStatusStale(false);
           setSessions((current) =>
             current.map((session) => {
               const updated = fresh.find((item) => item.id === session.id);
@@ -108,6 +114,8 @@ export default function Dashboard() {
             }),
           );
         } catch {
+          pollFailures.current += 1;
+          if (pollFailures.current >= 2) setStatusStale(true);
           // Diamkan: percobaan berikutnya menyusul 15 detik lagi.
         }
       })();
@@ -230,6 +238,11 @@ export default function Dashboard() {
       {sessions.length > 0 && (
         <div className="dashboard-toolbar">
           <p className="caption">
+            {statusStale && (
+              <span className="caption status-stale" role="status">
+                Status tidak diperbarui — koneksi dashboard bermasalah.{' '}
+              </span>
+            )}
             {runningCount} dari {quota} bot berjalan
           </p>
 
@@ -256,7 +269,7 @@ export default function Dashboard() {
       ) : sessions.length === 0 ? (
         <NoBotUpsell
           plan={user?.plan ?? 'free'}
-          quota={quota || 1}
+          quota={quota}
           onCreate={() => setAddOpen(true)}
         />
       ) : (

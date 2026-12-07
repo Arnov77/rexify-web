@@ -89,7 +89,19 @@ async function main(): Promise<void> {
   });
 
   await app.register(jwt, { secret: jwtSecret });
-  await app.register(websocket);
+  await app.register(websocket, {
+    // WS auth: client menawarkan subprotocol `bearer.<jwt>`; server memilih salah satu
+    // protocol yang ditawarkan. Token jalan di header upgrade, bukan query string,
+    // supaya tidak nyangkut di log proxy/server.
+    options: {
+      handleProtocols: (protocols: Set<string>): string | false => {
+        for (const p of protocols) {
+          if (p.startsWith('bearer.')) return p;
+        }
+        return false;
+      },
+    },
+  });
 
   await app.register(registerRoutes);
   await app.register(loginRoutes);

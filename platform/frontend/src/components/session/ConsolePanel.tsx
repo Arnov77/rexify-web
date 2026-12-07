@@ -89,8 +89,10 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
     }
 
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    // Token dikirim sebagai subprotocol header upgrade (bearer.<jwt>), bukan query string.
     const socket = new WebSocket(
-      `${protocol}://${window.location.host}/api/ws/logs/${sessionId}?token=${encodeURIComponent(token)}`,
+      `${protocol}://${window.location.host}/api/ws/logs/${sessionId}`,
+      [`bearer.${token}`],
     );
 
     socket.onopen = () => setStatus('open');

@@ -96,8 +96,11 @@ export default function QRModal({
     let closedByUs = false;
 
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    // Token dikirim sebagai subprotocol header upgrade (bearer.<jwt>), bukan query
+    // string, supaya tidak nyangkut di log proxy/server.
     const socket = new WebSocket(
-      `${protocol}://${window.location.host}/api/ws/qr/${sessionId}?token=${encodeURIComponent(token)}`,
+      `${protocol}://${window.location.host}/api/ws/qr/${sessionId}`,
+      [`bearer.${token}`],
     );
 
     function fail(message: string) {

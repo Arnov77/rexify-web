@@ -13,8 +13,7 @@ export default function BottomNav({ theme, onToggleTheme, onLogout }: BottomNavP
   return (
     <nav className="bottom-nav" aria-label="Navigasi bawah">
       <NavLink
-        to="/"
-        end
+        to="/dashboard"
         className={({ isActive }) =>
           isActive ? 'bottom-nav__item bottom-nav__item--active' : 'bottom-nav__item'
         }
