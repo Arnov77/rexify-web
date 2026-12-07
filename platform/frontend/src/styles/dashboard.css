@@ -144,8 +144,10 @@
 .session-card__delete {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  /* >= 40px target sentuh; ikon 16px saja terlalu kecil buat jempol. */
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
   margin-left: auto;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
@@ -257,6 +259,7 @@
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.6;
+  overscroll-behavior: contain;
 }
 
 .console-panel__empty {
@@ -269,6 +272,9 @@
   white-space: pre-wrap;
   word-break: break-word;
   color: var(--color-text-primary);
+  /* 500 baris log: browser skip render baris di luar viewport. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 19px;
 }
 
 .console-line--error {

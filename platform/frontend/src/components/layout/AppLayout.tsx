@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTheme } from '../../lib/useTheme';
 import BottomNav from './BottomNav';
 import Sidebar, { type ActiveSessionInfo } from './Sidebar';
@@ -39,6 +39,18 @@ export default function AppLayout({
 
   const toggleSidebar = () => setCollapsed((value) => !value);
 
+  // Drawer mobile: Escape nutup drawer (desktop collapsed default, jadi aman).
+  useEffect(() => {
+    if (collapsed) return;
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setCollapsed(true);
+    }
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [collapsed]);
+
   // Di mobile sidebar berperan sebagai drawer: setiap navigasi menutupnya kembali.
   const closeOnMobile = () => {
     if (window.matchMedia('(max-width: 767px)').matches) setCollapsed(true);
@@ -46,6 +58,11 @@ export default function AppLayout({
 
   return (
     <div className={collapsed ? 'app-shell app-shell--collapsed' : 'app-shell'}>
+      {/* Skip link: keyboard user lompat langsung ke konten, gak usah lewati seluruh sidebar. */}
+      <a href="#main-content" className="skip-link">
+        Langsung ke konten
+      </a>
+
       {!collapsed && (
         <button
           type="button"
@@ -69,7 +86,13 @@ export default function AppLayout({
         onNavigate={closeOnMobile}
       />
 
-      <div className="app-main">
+      <div
+        className="app-main"
+        // Drawer mobile terbuka: konten belakang tak bisa difokus/dibaca screen reader.
+        {...(!collapsed && typeof document !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+          ? { inert: true }
+          : {})}
+      >
         <Topbar
           title={title}
           userEmail={userEmail}
@@ -77,7 +100,7 @@ export default function AppLayout({
           trialEndsAt={trialEndsAt}
           onMenuToggle={toggleSidebar}
         />
-        <main className="content">{children}</main>
+        <main className="content" id="main-content">{children}</main>
       </div>
 
       <BottomNav theme={theme} onToggleTheme={toggleTheme} onLogout={onLogout} />

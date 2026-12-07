@@ -353,8 +353,12 @@
 .chip__remove {
   display: grid;
   place-items: center;
+  /* Perbesar area sentuh tanpa membesarkan visual: padding + outline negatif. */
   width: 14px;
   height: 14px;
+  padding: 12px;
+  margin: -12px;
+  box-sizing: content-box;
   border-radius: 50%;
   color: var(--color-text-secondary);
   transition: color var(--duration-fast) var(--ease);
@@ -478,7 +482,8 @@
 
 .plugin-row__label {
   font-weight: var(--weight-medium);
-  cursor: pointer;
+  /* Bukan elemen interaktif: jangan pura-pura bisa diklik. */
+  cursor: default;
 }
 
 .plugin-row__desc {
@@ -566,6 +571,12 @@
   border-color: var(--color-primary);
   background: var(--color-primary-muted);
   color: var(--color-text-primary);
+}
+
+.command-chip__lock {
+  font-size: 10px;
+  line-height: 1;
+  filter: grayscale(0.2);
 }
 
 .command-chip__count {

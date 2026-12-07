@@ -159,6 +159,24 @@ export default function CommandList({
   const runnableTotal = (catalog?.commands ?? []).filter((entry) => entry.commands.length > 0).length;
   const gatedTotal = Math.max(0, runnableTotal - availableTotal);
 
+  // Kategori yang seluruh command-nya terkunci plan: ditandai gembok di chip,
+  // supaya user free tidak buang waktu klik kategori yang isinya kosong.
+  const lockedCategories = useMemo(() => {
+    const locked = new Set<string>();
+    const catalogCommands = catalog?.commands ?? [];
+    const byCategory = new Map<string, { anyAvailable: boolean }>();
+    for (const entry of catalogCommands) {
+      if (entry.locked) continue;
+      const bucket = byCategory.get(entry.category) ?? { anyAvailable: false };
+      if (entry.available) bucket.anyAvailable = true;
+      byCategory.set(entry.category, bucket);
+    }
+    for (const [id, bucket] of byCategory) {
+      if (!bucket.anyAvailable) locked.add(id);
+    }
+    return locked;
+  }, [catalog]);
+
   if (loading) {
     return (
       <p className="caption" role="status">
@@ -247,18 +265,27 @@ export default function CommandList({
         >
           Semua
         </button>
-        {catalog.categories.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={category === item.id ? 'command-chip command-chip--active' : 'command-chip'}
-            aria-pressed={category === item.id}
-            onClick={() => setCategory(item.id)}
-          >
-            {item.label}
-            <span className="command-chip__count">{item.total}</span>
-          </button>
-        ))}
+        {catalog.categories.map((item) => {
+          const isLocked = lockedCategories.has(item.id);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={category === item.id ? 'command-chip command-chip--active' : 'command-chip'}
+              aria-pressed={category === item.id}
+              title={isLocked ? 'Terkunci — butuh paket lebih tinggi' : undefined}
+              onClick={() => setCategory(item.id)}
+            >
+              {item.label}
+              <span className="command-chip__count">{item.total}</span>
+              {isLocked && (
+                <span className="command-chip__lock" aria-label="terkunci">
+                  🔒
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       <div className="command-bulk">

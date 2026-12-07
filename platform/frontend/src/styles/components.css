@@ -414,6 +414,25 @@
   margin-right: var(--space-xs);
 }
 
+/* Skip link: tersembunyi sampai menerima fokus keyboard */
+.skip-link {
+  position: fixed;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  z-index: 100;
+  padding: var(--space-sm) var(--space-base);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: var(--text-body);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 
 /* Notice inline */
 .notice {

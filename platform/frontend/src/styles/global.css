@@ -31,6 +31,19 @@ h3,
 h4 {
   font-weight: var(--weight-semibold);
   line-height: 1.25;
+  /* Cegah widow/orphan di judul panjang. */
+  text-wrap: balance;
+}
+
+/* Hapus delay double-tap zoom di elemen interaktif (mobile). */
+button,
+a,
+input,
+select,
+textarea,
+[role='switch'],
+[role='button'] {
+  touch-action: manipulation;
 }
 
 h1 {
