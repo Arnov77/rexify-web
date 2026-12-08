@@ -3,12 +3,15 @@ const TOKEN_KEY = 'rexify-token';
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  // Body respons mentah — dipakai fitur yang butuh detail (mis. errors scanner plugin).
+  readonly payload: unknown;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, payload?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.payload = payload;
   }
 }
 
@@ -70,6 +73,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       response.status,
       payload?.error ?? 'REQUEST_FAILED',
       payload?.message ?? 'Permintaan gagal diproses',
+      payload,
     );
   }
 

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import Button from '../ui/Button';
+import PlaceholderGuide, { type PlaceholderGroup } from './PlaceholderGuide';
 import { useToast } from '../ui/Toast';
 import { ApiError } from '../../lib/api';
 import { updateConfig } from '../../lib/sessions';
@@ -36,6 +37,40 @@ const EXTRA_TEXT_FIELDS: Array<{ key: keyof GroupTexts; label: string; hint: str
   { key: 'announce_off', label: 'Semua peserta bisa mengirim pesan', hint: 'Tanpa variabel' },
   { key: 'restrict_on', label: 'Edit info: admin saja', hint: 'Tanpa variabel' },
   { key: 'restrict_off', label: 'Edit info: semua peserta', hint: 'Tanpa variabel' },
+];
+
+// Panduan variabel — satu sumber untuk modal "Panduan variabel".
+// Semua token di sini benar-benar di-substitusi oleh core (menu.js & handler.js);
+// token lain akan tampil apa adanya, jadi jangan didaftarkan.
+const VARIABLE_GUIDE: PlaceholderGroup[] = [
+  {
+    title: 'Menu',
+    note: 'Dipakai di kolom "Bagian atas menu" dan "Bagian bawah menu".',
+    options: [
+      { token: '%user', label: 'Nama pengirim', description: 'Push name orang yang mengetik command' },
+      { token: '%bot', label: 'Nama bot', description: 'Nama bot dari dashboard' },
+      { token: '%owner', label: 'Nama owner', description: 'Nama pemilik bot' },
+      { token: '%prefix', label: 'Prefix command', description: 'Simbol perintah, misal titik (.) — hanya di bagian atas' },
+    ],
+  },
+  {
+    title: 'Anggota grup',
+    note: 'Dipakai di template sambutan, perpisahan, promote, dan demote.',
+    options: [
+      { token: '%user', label: 'Anggota terkait', description: 'Mention otomatis anggota itu (@nomor)' },
+      { token: '%subject', label: 'Nama grup', description: 'Judul grup saat ini' },
+      { token: '%desc', label: 'Deskripsi grup', description: 'Deskripsi grup, "unknown" kalau kosong' },
+    ],
+  },
+  {
+    title: 'Perubahan info grup',
+    note: 'Dipakai di notifikasi deskripsi, judul, dan tautan grup.',
+    options: [
+      { token: '%desc', label: 'Deskripsi baru', description: 'Deskripsi grup setelah diubah' },
+      { token: '%subject', label: 'Nama grup baru', description: 'Judul grup setelah diubah' },
+      { token: '%revoke', label: 'Tautan baru', description: 'Link undangan grup yang baru dibuat' },
+    ],
+  },
 ];
 
 // Kosong = core memakai teks default di core/main.js.
@@ -133,6 +168,14 @@ export default function CustomizationEditor({
         </span>
       </p>
 
+      {/* Satu tombol panduan untuk semua variabel — bukan chip di tiap field. */}
+      <div className="var-guide__bar">
+        <PlaceholderGuide groups={VARIABLE_GUIDE} />
+        <span className="var-guide__bar-hint">
+          Bingung variabel mana yang bisa dipakai? Buka panduannya.
+        </span>
+      </div>
+
       <fieldset className="settings-group">
         <legend className="settings-group__title">Template grup</legend>
 
@@ -197,7 +240,7 @@ export default function CustomizationEditor({
             placeholder="Kosongkan untuk memakai bagian atas bawaan."
             onChange={(event) => updateMenu('header', event.target.value)}
           />
-          <p className="field__hint">Variabel: %botname, %ownername, %prefix</p>
+          <p className="field__hint">Dipakai di paling atas menu. Kosong = header bawaan.</p>
         </div>
 
         <div className="field">
@@ -213,7 +256,7 @@ export default function CustomizationEditor({
             placeholder="Kosongkan untuk memakai bagian bawah bawaan."
             onChange={(event) => updateMenu('footer', event.target.value)}
           />
-          <p className="field__hint">Variabel: %botname</p>
+          <p className="field__hint">Dipakai di paling bawah menu. Kosong = footer bawaan.</p>
         </div>
 
         <p className="field__hint">
