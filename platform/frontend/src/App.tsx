@@ -9,6 +9,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import GoogleCallback from './pages/GoogleCallback';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
+import PluginCustom from './pages/PluginCustom';
 import Privacy from './pages/Privacy';
 import Register from './pages/Register';
 import SessionDetail from './pages/SessionDetail';
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/account" element={<Account />} />
               <Route path="/billing" element={<Billing />} />
+              <Route path="/plugins" element={<PluginCustom />} />
               <Route path="/sessions/:sessionId" element={<SessionDetail />} />
             </Route>
 

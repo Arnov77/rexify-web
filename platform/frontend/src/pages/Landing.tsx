@@ -101,7 +101,7 @@ const PLANS: Plan[] = [
     name: 'Pro',
     price: 'Rp 3.000',
     period: '/30 hari',
-    features: ['2 bot', 'Semua fitur, termasuk AI & sewa bot', 'Masa aktif 30 hari'],
+    features: ['2 bot', '3 plugin AI custom (Beta)', 'Semua fitur, termasuk AI & sewa bot', 'Masa aktif 30 hari'],
     cta: 'Pilih Pro',
     popular: true,
   },
@@ -109,7 +109,7 @@ const PLANS: Plan[] = [
     name: 'Enterprise',
     price: 'Rp 8.000',
     period: '/30 hari',
-    features: ['5 bot', 'Semua fitur, termasuk AI & sewa bot', 'Masa aktif 30 hari'],
+    features: ['5 bot', '15 plugin AI custom (Beta)', 'Semua fitur, termasuk AI & sewa bot', 'Masa aktif 30 hari'],
     cta: 'Pilih Enterprise',
   },
 ];

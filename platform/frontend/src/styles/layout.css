@@ -490,3 +490,27 @@
     color: var(--color-primary);
   }
 }
+
+/* Badge Beta & kunci plan free di nav Plugin AI */
+.nav-item__badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+  background: var(--color-primary-muted);
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.nav-item__lock {
+  margin-left: auto;
+  font-size: 0.6875rem;
+}
+
+.nav-item__badge + .nav-item__lock {
+  margin-left: var(--space-xs);
+}

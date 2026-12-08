@@ -7,6 +7,7 @@ import {
   IconDashboard,
   IconLogout,
   IconMoon,
+  IconPlugins,
   IconSun,
   IconUser,
 } from '../icons';
@@ -98,6 +99,23 @@ export default function Sidebar({
         >
           <IconBilling />
           {!collapsed && <span className="nav-item__label">Langganan</span>}
+        </NavLink>
+
+        {/* Plugin AI: halaman sendiri menangani lock free plan + flag server. */}
+        <NavLink
+          to="/plugins"
+          className={({ isActive }) => (isActive ? 'nav-item nav-item--active' : 'nav-item')}
+          title={collapsed ? 'Plugin AI (Beta)' : undefined}
+          onClick={onNavigate}
+        >
+          <IconPlugins />
+          {!collapsed && <span className="nav-item__label">Plugin AI</span>}
+          {!collapsed && <span className="nav-item__badge">Beta</span>}
+          {!collapsed && plan === 'free' && (
+            <span className="nav-item__lock" aria-label="Khusus paket Pro">
+              🔒
+            </span>
+          )}
         </NavLink>
 
         <NavLink

@@ -203,6 +203,7 @@ export default function Billing() {
 
                 <ul className="plan-card__list">
                   <li>{info.sessions} bot WhatsApp</li>
+                  <li>{info.customPlugins} plugin AI custom (Beta)</li>
                   <li>Semua fitur, termasuk AI &amp; sewa bot</li>
                   <li>Masa aktif {info.durationDays} hari</li>
                 </ul>

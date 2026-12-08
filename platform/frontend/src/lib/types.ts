@@ -19,7 +19,25 @@ export interface AuthResponse {
 
 export interface MeResponse {
   user: ApiUser & { active: boolean };
-  limits: { sessions: number };
+  limits: { sessions: number; plugin_builder?: boolean; plugin_quota?: number };
+}
+
+export interface CustomPlugin {
+  id: string;
+  command: string;
+  name: string;
+  status: string;
+  last_test_ok: boolean | null;
+  updated_at: string;
+}
+
+export interface PluginGenerateForm {
+  command: string;
+  description: string;
+  fallback_text?: string;
+  allow_domains?: string[];
+  example_input?: string;
+  example_output?: string;
 }
 
 export type SessionStatus = 'connecting' | 'qr_pending' | 'active' | 'disconnected' | 'banned';
