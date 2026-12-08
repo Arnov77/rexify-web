@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { invalidateCache, createDefaultConfig } from '../config/bot-config';
 import { applyConfigToBot } from '../config/generator';
 import type { ConnectMode, SessionRow } from '../types/session';
+import { deployActiveForUser } from '../customplugins/deploy';
 import {
   destroySession,
   getSessionRuntime,
@@ -154,6 +155,10 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
 
     const session = await createSession(request.user.id, parsedLabel.label, phoneNumber, connectMode);
     await createDefaultConfig(session.id, parsedLabel.label ?? undefined);
+    // Plugin AI: pasang plugin custom aktif user ke instance baru (non-blocking).
+    void deployActiveForUser(session.id, request.user.id).catch(() => {
+      // plugin custom opsional; kegagalan deploy tidak menggagalkan pembuatan bot
+    });
     return reply.code(201).send({ session });
   });
 

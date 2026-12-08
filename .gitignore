@@ -26,3 +26,7 @@ instances/
 platform/ca.pem
 .clinerules/antislop.md
 .clinerules/ponytail.md
+
+# Backup .env (berisi kredensial)
+.env.bak*
+*.env.bak*

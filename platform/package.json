@@ -17,6 +17,7 @@
     "@fastify/jwt": "^8",
     "@fastify/rate-limit": "^9.1.0",
     "@fastify/websocket": "^8",
+    "acorn": "^8.19.0",
     "bcrypt": "^5",
     "fastify": "^4",
     "nodemailer": "^10.3.1",

@@ -8,9 +8,11 @@ import { authMiddleware } from './auth/middleware';
 import googleRoutes from './auth/google';
 import loginRoutes from './auth/login';
 import billingRoutes from './billing/routes';
+import customPluginRoutes from './customplugins/routes';
 import registerRoutes from './auth/register';
 import verifyRoutes from './auth/verify';
 import { isAccessActive, sessionQuotaFor } from './config/plans';
+import { pluginBuilderEnabled, pluginQuotaFor } from './customplugins/limits';
 import {
   CatalogRefreshUnavailableError,
   refreshCatalogForOps,
@@ -113,6 +115,8 @@ async function main(): Promise<void> {
   // Webhook Midtrans harus publik; endpoint charge/status/riwayat memasang authMiddleware
   // sendiri di dalam plugin ini.
   await app.register(billingRoutes);
+  // AI Plugin Builder: flag PLUGIN_BUILDER (mati = 404), pro/enterprise only.
+  await app.register(customPluginRoutes);
 
   // Ops-only: refresh katalog tanpa restart, header `x-catalog-token` = env CATALOG_REFRESH_TOKEN.
   // Mode 'other' = generate di Bot Runner; mode 'same' = jalankan generator lokal.
@@ -155,7 +159,12 @@ async function main(): Promise<void> {
 
     instance.get('/api/me', async (request) => ({
       user: { ...request.user, active: isAccessActive(request.user) },
-      limits: { sessions: sessionQuotaFor(request.user.plan) },
+      limits: {
+        sessions: sessionQuotaFor(request.user.plan),
+        // AI Plugin Builder: flag env + kuota per plan (0 = free, fitur tersembunyi).
+        plugin_builder: pluginBuilderEnabled() && pluginQuotaFor(request.user.plan) > 0,
+        plugin_quota: pluginQuotaFor(request.user.plan),
+      },
     }));
   });
 
