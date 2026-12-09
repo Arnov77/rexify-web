@@ -31,7 +31,7 @@ export default async function loginRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const { rows } = await pool.query<UserRow>(
-      `SELECT id, email, password_hash, plan, trial_ends_at, plan_expires_at, email_verified, token_version, created_at, updated_at
+      `SELECT id, email, password_hash, plan, trial_ends_at, plan_expires_at, email_verified, token_version, is_active, created_at, updated_at
        FROM users WHERE email = $1`,
       [email],
     );
@@ -52,6 +52,15 @@ export default async function loginRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(401).send({
         error: 'INVALID_CREDENTIALS',
         message: INVALID_CREDENTIALS,
+      });
+    }
+
+    // Password benar tapi akun dinonaktifkan admin. Dicek SETELAH verifikasi
+    // password supaya penyerang tidak bisa memakai pesan ini untuk menebak email.
+    if (user.is_active === false) {
+      return reply.code(403).send({
+        error: 'ACCOUNT_DISABLED',
+        message: 'Akun ini dinonaktifkan. Hubungi admin untuk informasi lebih lanjut',
       });
     }
 

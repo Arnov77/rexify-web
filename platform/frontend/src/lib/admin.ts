@@ -4,7 +4,7 @@ import { apiRequest } from './api';
 // jadi 403 di sini berarti akun tidak punya akses admin (bukan bug UI).
 
 export interface AdminSummary {
-  users: { total: number; baru_7h: number };
+  users: { total: number; baru_7h: number; nonaktif: number };
   sessions: { total: number; aktif: number };
   revenue: { total: number; bulan_ini: number; jumlah: number };
   plans: { plan: string; n: number }[];
@@ -17,7 +17,50 @@ export interface AdminUser {
   plan_expires_at: string | null;
   created_at: string;
   is_admin: boolean;
+  is_active: boolean;
   sessions: number;
+}
+
+export interface AccountStatusResult {
+  ok: boolean;
+  email: string;
+  active: boolean;
+  bots_stopped: number;
+}
+
+export async function setUserActive(userId: string, active: boolean): Promise<AccountStatusResult> {
+  return apiRequest<AccountStatusResult>(`/admin/users/${encodeURIComponent(userId)}/status`, {
+    method: 'POST',
+    body: { active },
+  });
+}
+
+export interface ResetCredentialsResult {
+  ok: boolean;
+  email: string;
+  session_id: string;
+}
+
+export interface AdminBot {
+  id: string;
+  label: string | null;
+  status: string;
+  phone_number: string | null;
+  created_at: string;
+}
+
+export async function getAdminUserBots(userId: string): Promise<AdminBot[]> {
+  const data = await apiRequest<{ sessions: AdminBot[] }>(
+    `/admin/users/${encodeURIComponent(userId)}/sessions`,
+  );
+  return data.sessions;
+}
+
+export async function resetSessionCredentials(sessionId: string): Promise<ResetCredentialsResult> {
+  return apiRequest<ResetCredentialsResult>(
+    `/admin/sessions/${encodeURIComponent(sessionId)}/reset-credentials`,
+    { method: 'POST' },
+  );
 }
 
 export interface AdminTransaction {

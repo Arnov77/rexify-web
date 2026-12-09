@@ -42,7 +42,7 @@ async function authenticate(
   }
 
   const { rows } = await pool.query<UserRow & { google_id: string | null }>(
-    `SELECT id, email, password_hash, google_id, plan, trial_ends_at, plan_expires_at, email_verified, token_version, created_at, updated_at
+    `SELECT id, email, password_hash, google_id, plan, trial_ends_at, plan_expires_at, email_verified, token_version, created_at, updated_at, is_active
      FROM users WHERE id = $1::uuid`,
     [payload.userId],
   );
@@ -52,6 +52,16 @@ async function authenticate(
     await reply.code(401).send({
       error: 'UNAUTHORIZED',
       message: 'Akun tidak ditemukan',
+    });
+    return null;
+  }
+
+  // Akun dinonaktifkan admin: token lama sudah dicabut lewat token_version, tapi
+  // token yang diterbitkan setelah itu (mis. lewat login) tetap harus ditolak.
+  if (user.is_active === false) {
+    await reply.code(403).send({
+      error: 'ACCOUNT_DISABLED',
+      message: 'Akun ini dinonaktifkan. Hubungi admin untuk informasi lebih lanjut',
     });
     return null;
   }

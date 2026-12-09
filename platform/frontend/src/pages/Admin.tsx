@@ -6,11 +6,15 @@ import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
   changeUserPlan,
+  getAdminUserBots,
+  resetSessionCredentials,
+  setUserActive,
   getAdminSummary,
   getAdminTransactions,
   getAdminUsers,
   syncPendingTransactions,
   syncTransaction,
+  type AdminBot,
   type AdminSummary,
   type AdminTransaction,
   type AdminUser,
@@ -63,6 +67,11 @@ export default function Admin() {
   const [planChoice, setPlanChoice] = useState('pro');
   const [planDays, setPlanDays] = useState(30);
   const [planBusy, setPlanBusy] = useState(false);
+  const [statusBusy, setStatusBusy] = useState<string | null>(null);
+  const [resetTarget, setResetTarget] = useState<{ id: string; email: string } | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetBots, setResetBots] = useState<AdminBot[]>([]);
+  const [resetLoading, setResetLoading] = useState(false);
   const [forbidden, setForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -170,6 +179,56 @@ export default function Admin() {
       showToast(err instanceof ApiError ? err.message : 'Gagal mengubah plan', 'error');
     } finally {
       setPlanBusy(false);
+    }
+  }
+
+  async function handleToggleActive(u: AdminUser) {
+    const next = !u.is_active;
+    if (!next && !window.confirm(`Nonaktifkan ${u.email}? Semua bot miliknya akan dihentikan dan dia tidak bisa login.`)) {
+      return;
+    }
+    setStatusBusy(u.id);
+    try {
+      const res = await setUserActive(u.id, next);
+      showToast(
+        next
+          ? `${res.email} diaktifkan kembali`
+          : `${res.email} dinonaktifkan · ${res.bots_stopped} bot dihentikan`,
+        'success',
+      );
+      await load();
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Gagal mengubah status akun', 'error');
+    } finally {
+      setStatusBusy(null);
+    }
+  }
+
+  async function openResetDialog(u: AdminUser) {
+    setResetTarget({ id: u.id, email: u.email });
+    setResetBots([]);
+    setResetLoading(true);
+    try {
+      setResetBots(await getAdminUserBots(u.id));
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Gagal memuat daftar bot', 'error');
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
+  async function handleResetCredentials() {
+    if (!resetTarget) return;
+    setResetBusy(true);
+    try {
+      const res = await resetSessionCredentials(resetTarget.id);
+      showToast(`Credential ${res.email} direset — bot perlu pairing ulang`, 'success');
+      setResetTarget(null);
+      await load();
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Gagal reset credential', 'error');
+    } finally {
+      setResetBusy(false);
     }
   }
 
@@ -355,6 +414,7 @@ export default function Admin() {
                   <th style={{ padding: '8px 6px' }}>Berakhir</th>
                   <th style={{ padding: '8px 6px' }}>Bot</th>
                   <th style={{ padding: '8px 6px' }}>Daftar</th>
+                  <th style={{ padding: '8px 6px' }}>Status</th>
                   <th style={{ padding: '8px 6px' }} />
                 </tr>
               </thead>
@@ -375,7 +435,12 @@ export default function Admin() {
                     <td style={{ padding: '10px 6px', color: 'var(--color-text-muted)' }}>
                       {formatDate(u.created_at)}
                     </td>
-                    <td style={{ padding: '10px 6px', textAlign: 'right' }}>
+                    <td style={{ padding: '10px 6px' }}>
+                      <span className={`admin-pill ${u.is_active ? 'admin-pill--success' : 'admin-pill--failed'}`}>
+                        {u.is_active ? 'aktif' : 'nonaktif'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '10px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <Button
                         variant="ghost"
                         onClick={() => {
@@ -386,12 +451,26 @@ export default function Admin() {
                       >
                         Ubah plan
                       </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={u.sessions === 0}
+                        onClick={() => void openResetDialog(u)}
+                      >
+                        Reset kredensial
+                      </Button>
+                      <Button
+                        variant={u.is_active ? 'ghost' : 'primary'}
+                        loading={statusBusy === u.id}
+                        onClick={() => void handleToggleActive(u)}
+                      >
+                        {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                      </Button>
                     </td>
                   </tr>
                 ))}
                 {!users.length && (
                   <tr>
-                    <td colSpan={6} style={{ padding: 16, color: 'var(--color-text-muted)' }}>
+                    <td colSpan={7} style={{ padding: 16, color: 'var(--color-text-muted)' }}>
                       Tidak ada user.
                     </td>
                   </tr>
@@ -401,6 +480,87 @@ export default function Admin() {
           </div>
         )}
       </section>
+      {resetTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 60,
+          }}
+          onClick={() => !resetBusy && setResetTarget(null)}
+        >
+          <div
+            className="card"
+            style={{ padding: 22, width: '100%', maxWidth: 420 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 style={{ margin: '0 0 4px', fontSize: '1.1rem' }}>Reset kredensial</h2>
+            <p style={{ margin: '0 0 16px', fontSize: '.85rem', color: 'var(--color-text-muted)' }}>
+              {resetTarget.email}
+            </p>
+
+            <p style={{ margin: '0 0 12px', fontSize: '.8rem', color: 'var(--color-text-muted)' }}>
+              Bot yang direset harus pairing ulang lewat kode QR atau kode pairing.
+              Gunakan kalau sesi WhatsApp rusak atau perangkat tertaut dicabut.
+            </p>
+
+            {resetLoading && <p style={{ color: 'var(--color-text-muted)', fontSize: '.85rem' }}>Memuat bot…</p>}
+
+            {!resetLoading && resetBots.length === 0 && (
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '.85rem' }}>
+                User ini belum punya bot.
+              </p>
+            )}
+
+            {!resetLoading && resetBots.length > 0 && (
+              <div style={{ display: 'grid', gap: 8, marginBottom: 16 }}>
+                {resetBots.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => setResetTarget({ id: b.id, email: resetTarget.email })}
+                    style={{
+                      textAlign: 'left',
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: `1px solid ${resetTarget.id === b.id ? 'var(--color-primary)' : 'var(--color-border)'}`,
+                      background: resetTarget.id === b.id ? 'var(--color-primary-muted)' : 'var(--color-surface)',
+                      color: 'var(--color-text-primary)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ fontSize: '.85rem', fontWeight: 500 }}>{b.label ?? 'Bot tanpa nama'}</div>
+                    <div style={{ fontSize: '.72rem', color: 'var(--color-text-muted)', marginTop: 2 }}>
+                      {b.phone_number ?? 'belum terhubung'} · {b.status}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <Button variant="ghost" onClick={() => setResetTarget(null)} disabled={resetBusy}>
+                Batal
+              </Button>
+              <Button
+                loading={resetBusy}
+                disabled={resetLoading || !resetBots.some((b) => b.id === resetTarget.id)}
+                onClick={() => void handleResetCredentials()}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {planTarget && (
         <div
           role="dialog"

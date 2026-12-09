@@ -2,6 +2,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { pool } from '../db';
 import { authMiddleware } from '../auth/middleware';
 import { applyPaymentSuccessFromMidtrans, fetchMidtransStatus } from '../billing/sync';
+import { removeSessionCredentials, stopSession } from '../session/pm2-manager';
+import { clearConnectedPhone, syncStatus } from '../session/store';
 import type { BillingPlan } from '../billing/plans';
 import { isBillingPlan } from '../billing/plans';
 
@@ -31,7 +33,8 @@ export default async function adminRoutes(app: FastifyInstance): Promise<void> {
       const [users, sessions, revenue, plans] = await Promise.all([
         pool.query<{ total: number; baru_7h: number }>(
           `SELECT count(*)::int AS total,
-                  count(*) FILTER (WHERE created_at > now() - interval '7 days')::int AS baru_7h
+                  count(*) FILTER (WHERE created_at > now() - interval '7 days')::int AS baru_7h,
+                  count(*) FILTER (WHERE is_active = false)::int AS nonaktif
              FROM users`,
         ),
         // Status DB hanya disegarkan saat panel user dibuka (reconcileStatus),
@@ -79,6 +82,7 @@ export default async function adminRoutes(app: FastifyInstance): Promise<void> {
 
       const { rows } = await pool.query(
         `SELECT u.id, u.email, u.plan, u.plan_expires_at, u.created_at, u.is_admin,
+                COALESCE(u.is_active, true) AS is_active,
                 (SELECT count(*)::int FROM sessions s WHERE s.user_id = u.id) AS sessions
            FROM users u
           WHERE ($1 = '' OR u.email ILIKE '%' || $1 || '%')
@@ -219,6 +223,105 @@ export default async function adminRoutes(app: FastifyInstance): Promise<void> {
       }
 
       return hasil;
+    });
+
+    // ── Nonaktifkan / aktifkan akun ──
+    // Menonaktifkan akun menutup akses login (token_version dinaikkan sehingga semua
+    // JWT lama langsung tidak berlaku) dan menghentikan semua bot milik user.
+    // Data tidak dihapus: transaksi, sesi, dan config tetap utuh supaya bisa
+    // diaktifkan kembali tanpa kehilangan riwayat.
+    instance.post('/api/admin/users/:userId/status', async (request, reply) => {
+      const { userId } = request.params as { userId: string };
+      const body = (request.body ?? {}) as { active?: boolean };
+
+      if (typeof body.active !== 'boolean') {
+        return reply.code(400).send({ error: 'INVALID_BODY', message: 'Field active wajib boolean' });
+      }
+
+      const target = await pool.query<{ id: string; email: string }>(
+        'SELECT id, email FROM users WHERE id = $1::uuid',
+        [userId],
+      );
+      if (!target.rows[0]) {
+        return reply.code(404).send({ error: 'NOT_FOUND', message: 'User tidak ditemukan' });
+      }
+
+      if (body.active) {
+        // Aktifkan: cukup tandai aktif. Token lama tetap tidak berlaku karena
+        // token_version sudah naik; user login ulang.
+        await pool.query('UPDATE users SET is_active = true, updated_at = now() WHERE id = $1::uuid', [userId]);
+        return { ok: true, email: target.rows[0].email, active: true, bots_stopped: 0 };
+      }
+
+      // Nonaktifkan: cabut semua token + hentikan bot.
+      await pool.query(
+        'UPDATE users SET is_active = false, token_version = token_version + 1, updated_at = now() WHERE id = $1::uuid',
+        [userId],
+      );
+
+      const { rows: sessions } = await pool.query<{ id: string; status: string }>(
+        'SELECT id, status FROM sessions WHERE user_id = $1::uuid',
+        [userId],
+      );
+
+      let stopped = 0;
+      for (const s of sessions) {
+        try {
+          if (['active', 'connecting', 'qr_pending'].includes(s.status)) {
+            await stopSession(s.id);
+            stopped += 1;
+          }
+        } catch (err) {
+          request.log.warn({ sessionId: s.id, err }, '[admin] gagal menghentikan bot saat nonaktif');
+        }
+      }
+
+      return { ok: true, email: target.rows[0].email, active: false, bots_stopped: stopped };
+    });
+
+    // ── Reset credential bot milik user ──
+    // Memaksa bot pairing ulang (mis. sesi rusak / perangkat tertaut dicabut).
+    // Bot dihentikan dulu: file auth SQLite tidak boleh dihapus saat masih dibuka.
+    instance.post('/api/admin/sessions/:sessionId/reset-credentials', async (request, reply) => {
+      const { sessionId } = request.params as { sessionId: string };
+
+      const { rows } = await pool.query<{ id: string; status: string; email: string }>(
+        `SELECT s.id, s.status, u.email
+           FROM sessions s JOIN users u ON u.id = s.user_id
+          WHERE s.id = $1::uuid`,
+        [sessionId],
+      );
+      const session = rows[0];
+      if (!session) {
+        return reply.code(404).send({ error: 'NOT_FOUND', message: 'Bot tidak ditemukan' });
+      }
+
+      try {
+        if (['active', 'connecting', 'qr_pending'].includes(session.status)) {
+          await stopSession(sessionId);
+        }
+        await removeSessionCredentials(sessionId);
+        await clearConnectedPhone(sessionId);
+        await syncStatus(sessionId, 'disconnected');
+      } catch (err) {
+        request.log.error(err, '[admin] gagal reset credential');
+        return reply.code(500).send({ error: 'RESET_FAILED', message: 'Gagal mereset credential bot' });
+      }
+
+      return { ok: true, email: session.email, session_id: sessionId };
+    });
+
+    // ── Daftar bot milik satu user (untuk reset credential) ──
+    instance.get('/api/admin/users/:userId/sessions', async (request) => {
+      const { userId } = request.params as { userId: string };
+      const { rows } = await pool.query(
+        `SELECT id, label, status, phone_number, created_at
+           FROM sessions
+          WHERE user_id = $1::uuid
+          ORDER BY created_at DESC`,
+        [userId],
+      );
+      return { sessions: rows };
     });
 
     // ── Sinkron satu transaksi dari Midtrans ──

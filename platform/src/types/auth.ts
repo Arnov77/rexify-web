@@ -31,6 +31,8 @@ export interface UserRow {
   email_verified: boolean;
   // Dinaikkan saat password diganti/di-reset; token dengan `ver` lama jadi tidak berlaku.
   token_version: number;
+  // false = akun dinonaktifkan admin. Login dan semua request ditolak.
+  is_active?: boolean;
   created_at: Date;
   updated_at: Date;
 }
