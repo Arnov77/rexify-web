@@ -9,6 +9,7 @@ import googleRoutes from './auth/google';
 import loginRoutes from './auth/login';
 import billingRoutes from './billing/routes';
 import customPluginRoutes from './customplugins/routes';
+import adminRoutes from './admin/routes';
 import registerRoutes from './auth/register';
 import verifyRoutes from './auth/verify';
 import { isAccessActive, sessionQuotaFor } from './config/plans';
@@ -117,6 +118,7 @@ async function main(): Promise<void> {
   await app.register(billingRoutes);
   // AI Plugin Builder: flag PLUGIN_BUILDER (mati = 404), pro/enterprise only.
   await app.register(customPluginRoutes);
+  await app.register(adminRoutes);
 
   // Ops-only: refresh katalog tanpa restart, header `x-catalog-token` = env CATALOG_REFRESH_TOKEN.
   // Mode 'other' = generate di Bot Runner; mode 'same' = jalankan generator lokal.

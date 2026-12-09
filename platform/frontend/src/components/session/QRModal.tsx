@@ -38,7 +38,7 @@ interface QRModalProps {
 }
 
 interface IncomingMessage {
-  type: 'qr' | 'pairing' | 'connected' | 'error';
+  type: 'qr' | 'pairing' | 'pairing_stale' | 'connected' | 'error';
   data?: string;
   message?: string;
 }
@@ -143,6 +143,14 @@ export default function QRModal({
       if (payload.type === 'pairing' && payload.data) {
         setPairingCode(payload.data);
         setMode('pairing');
+        return;
+      }
+
+      // Kode lama sudah tidak berlaku (socket pembuatnya putus). Jangan biarkan user
+      // memasukkan kode mati — kosongkan dan tunggu kode baru dari server.
+      if (payload.type === 'pairing_stale') {
+        setPairingCode(null);
+        setStatus('waiting');
         return;
       }
 

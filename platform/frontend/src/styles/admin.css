@@ -1,0 +1,70 @@
+/* Pill status di dashboard admin.
+   Latar memakai token -muted yang sudah ada, tapi dengan alpha lebih tinggi
+   supaya tidak tenggelam di kartu gelap. Teks memakai warna solidnya agar
+   kontras tetap terjaga di tema terang maupun gelap. */
+
+.admin-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.admin-pill--success {
+  background: rgba(34, 197, 94, 0.28);
+  color: #16a34a;
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.admin-pill--pending {
+  background: rgba(245, 158, 11, 0.3);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.admin-pill--failed,
+.admin-pill--expired,
+.admin-pill--cancelled {
+  background: rgba(148, 163, 184, 0.26);
+  color: var(--color-text-primary);
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.admin-pill--admin {
+  margin-left: 6px;
+  padding: 1px 8px;
+  font-size: 0.68rem;
+  background: rgba(108, 99, 255, 0.3);
+  color: var(--color-primary);
+  border-color: rgba(108, 99, 255, 0.45);
+}
+
+/* Tema terang: latar gelap tidak perlu, warna teks digelapkan agar kontras
+   terhadap kartu terang. */
+@media (prefers-color-scheme: light) {
+  .admin-pill--success {
+    background: rgba(34, 197, 94, 0.16);
+    color: #15803d;
+  }
+
+  .admin-pill--pending {
+    background: rgba(245, 158, 11, 0.18);
+    color: #b45309;
+  }
+
+  .admin-pill--failed,
+  .admin-pill--expired,
+  .admin-pill--cancelled {
+    background: rgba(100, 116, 139, 0.14);
+  }
+
+  .admin-pill--admin {
+    background: rgba(108, 99, 255, 0.16);
+    color: #574fd6;
+  }
+}

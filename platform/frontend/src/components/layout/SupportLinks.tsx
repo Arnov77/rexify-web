@@ -20,7 +20,11 @@ export default function SupportLinks({ collapsed, onNavigate }: SupportLinksProp
           return (
             <a
               key={channel.id}
-              className="support-link"
+              className={
+                channel.id === 'channel'
+                  ? 'support-link support-link--channel'
+                  : 'support-link'
+              }
               href={channel.href}
               title={channel.hint}
               aria-label={channel.hint}

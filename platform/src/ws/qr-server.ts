@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import type { FastifyInstance } from 'fastify';
 import type { SocketStream } from '@fastify/websocket';
 import QRCode from 'qrcode';
@@ -20,6 +20,7 @@ const POLICY_VIOLATION = 1008;
 type WsMessage =
   | { type: 'qr'; data: string }
   | { type: 'pairing'; data: string }
+  | { type: 'pairing_stale' }
   | { type: 'connected' }
   | { type: 'error'; message: string };
 
@@ -45,6 +46,21 @@ async function readQr(sessionId: string): Promise<string | null> {
 
 async function readPairing(sessionId: string): Promise<string | null> {
   return readTextFile(instancePairingPath(sessionId));
+}
+
+// Kode pairing WhatsApp hanya berlaku selama socket pembuatnya hidup (±60 detik).
+// pairing.txt tidak ikut terhapus saat socket putus, jadi umur file dipakai untuk
+// menentukan apakah kode yang tersimpan masih layak ditampilkan.
+const PAIRING_MAX_AGE_MS = 90_000;
+
+async function pairingAgeMs(sessionId: string): Promise<number> {
+  try {
+    const { mtimeMs } = await stat(instancePairingPath(sessionId));
+    return Date.now() - mtimeMs;
+  } catch {
+    // File hilang di antara existsSync dan stat: anggap kedaluwarsa.
+    return Number.POSITIVE_INFINITY;
+  }
 }
 
 // Nomor WhatsApp asli yang ditulis bot saat connection === 'open'.
@@ -217,6 +233,15 @@ export default async function qrServer(app: FastifyInstance): Promise<void> {
         if (pairing && pairing !== lastPairing) {
           lastPairing = pairing;
           send({ type: 'pairing', data: pairing });
+        }
+
+        // Kode pairing hanya berlaku selama socket pembuatnya hidup (±60 detik).
+        // pairing.txt TIDAK dihapus saat socket putus, jadi file lama bisa tampil
+        // seolah masih berlaku. Bandingkan dengan umur file: kalau terlalu tua,
+        // beri tahu klien supaya tidak menampilkan kode yang pasti gagal.
+        if (pairing && pairing === lastPairing && (await pairingAgeMs(sessionId)) > PAIRING_MAX_AGE_MS) {
+          lastPairing = null;
+          send({ type: 'pairing_stale' });
         }
       } catch (err) {
         // Detail error hanya ke log; klien cukup tahu QR gagal diproses.

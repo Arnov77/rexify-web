@@ -119,6 +119,13 @@ async function reconcileStatus(sessions: SessionRow[]): Promise<SessionRow[]> {
             await syncStatus(session.id, 'active', runtime.phone);
             return { ...session, phone_number: runtime.phone };
           }
+        } else if (session.status === 'active' || session.status === 'connecting') {
+          // Proses hidup tapi WhatsApp TIDAK terhubung (connected.txt hilang).
+          // Penyebab paling umum: sesi logout / perangkat tertaut dicabut, sehingga
+          // bot sengaja tidak reconnect otomatis. Tanpa cabang ini status DB
+          // tertinggal 'active' dan panel menampilkan bot seolah online.
+          await syncStatus(session.id, 'disconnected');
+          return { ...session, status: 'disconnected' as const };
         }
       } catch {
         // Bot Runner / PM2 tidak terjangkau: tampilkan status DB apa adanya.
@@ -274,6 +281,11 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
 
     await removeSessionCredentials(sessionId);
     await clearConnectedPhone(sessionId);
+
+    // Credential hilang = bot tidak mungkin terhubung lagi sampai user pairing ulang.
+    // Tanpa ini status DB tetap 'active' dan panel menampilkan "online" padahal
+    // prosesnya sudah dihentikan dan nomornya sudah dikosongkan.
+    await syncStatus(sessionId, 'disconnected');
 
     return reply.code(200).send({ ok: true });
   });

@@ -540,7 +540,6 @@
   color: var(--color-text-primary);
 }
 
-
 /* Reveal on scroll */
 [data-reveal] {
   opacity: 0;

@@ -4,6 +4,7 @@ import { authMiddleware, authMiddlewareAllowExpired } from '../auth/middleware';
 import { pool } from '../db';
 import { cancelCharge, chargeQris, verifyWebhookSignature } from './midtrans';
 import { BILLING_PLANS, isBillingPlan, type BillingPlan } from './plans';
+import { applyPaymentSuccessFromMidtrans } from './sync';
 
 const MAX_HISTORY = 10;
 // QR Midtrans kadaluarsa ~15 menit; transaksi pending yang lebih tua dianggap hangus.
@@ -87,74 +88,6 @@ async function markTransactionStatus(
   );
 }
 
-// Sukses: transaksi ditandai lunas DAN plan user diperpanjang dalam satu transaksi DB.
-async function applyPaymentSuccess(
-  orderId: string,
-  plan: BillingPlan,
-  midtransTransactionId: string | null,
-  paymentType: string | null,
-): Promise<void> {
-  const durationDays = BILLING_PLANS[plan].duration_days;
-  const client = await pool.connect();
-
-  try {
-    await client.query('BEGIN');
-
-    const txResult = await client.query<TransactionRow>(
-      `SELECT id, user_id, order_id, plan, amount, status, midtrans_transaction_id, payment_type, created_at
-       FROM transactions WHERE order_id = $1 FOR UPDATE`,
-      [orderId],
-    );
-    const tx = txResult.rows[0];
-
-    // Webhook bisa datang dua kali (settlement + capture); perpanjangan hanya sekali.
-    if (!tx || tx.status === 'success') {
-      await client.query('ROLLBACK');
-      return;
-    }
-
-    await client.query(
-      `UPDATE transactions
-       SET status = 'success',
-           midtrans_transaction_id = COALESCE($2, midtrans_transaction_id),
-           payment_type = COALESCE($3, payment_type),
-           updated_at = now()
-       WHERE order_id = $1`,
-      [orderId, midtransTransactionId, paymentType],
-    );
-
-    const userResult = await client.query<UserPlanRow>(
-      'SELECT plan, plan_expires_at FROM users WHERE id = $1::uuid FOR UPDATE',
-      [tx.user_id],
-    );
-    const user = userResult.rows[0];
-
-    if (user) {
-      // Extend: lanjut dari tanggal expired lama kalau masih aktif, kalau sudah lewat mulai sekarang.
-      const now = new Date();
-      const current =
-        user.plan_expires_at && new Date(user.plan_expires_at).getTime() > now.getTime()
-          ? new Date(user.plan_expires_at)
-          : now;
-      const expiresAt = new Date(current.getTime() + durationDays * 86_400_000);
-
-      await client.query(
-        `UPDATE users
-         SET plan = $2, plan_expires_at = $3, updated_at = now()
-         WHERE id = $1::uuid`,
-        [tx.user_id, plan, expiresAt],
-      );
-    }
-
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
-}
-
 export default async function billingRoutes(app: FastifyInstance): Promise<void> {
   // Publik: Midtrans tidak mengirim JWT, keaslian request dicek lewat signature.
   app.post('/api/billing/webhook', async (request, reply) => {
@@ -198,7 +131,7 @@ export default async function billingRoutes(app: FastifyInstance): Promise<void>
     }
 
     if (isBillingPlan(transaction.plan) && isPaidStatus(transactionStatus, fraudStatus)) {
-      await applyPaymentSuccess(orderId, transaction.plan, midtransTransactionId, paymentType);
+      await applyPaymentSuccessFromMidtrans(orderId, transaction.plan, midtransTransactionId, paymentType);
     } else {
       const finalStatus = finalStatusFor(transactionStatus);
       if (finalStatus) await markTransactionStatus(orderId, finalStatus, paymentType);
@@ -402,4 +335,3 @@ export default async function billingRoutes(app: FastifyInstance): Promise<void>
     });
   });
 }
-

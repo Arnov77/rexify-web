@@ -434,6 +434,7 @@ export default function Landing() {
                   key={channel.id}
                   href={channel.href}
                   title={channel.hint}
+                  aria-label={channel.hint}
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noreferrer noopener' : undefined}
                 >

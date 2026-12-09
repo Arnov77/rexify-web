@@ -149,6 +149,18 @@
   color: var(--color-text-primary);
 }
 
+/* Saluran WhatsApp resmi — dibedakan sedikit supaya menonjol dari kontak lain. */
+.support-link--channel {
+  border-color: var(--color-primary-muted);
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+}
+
+.support-link--channel:hover {
+  background: var(--color-primary-muted);
+  color: var(--color-text-primary);
+}
+
 .sidebar--collapsed .support-links {
   padding: 0;
   align-items: center;

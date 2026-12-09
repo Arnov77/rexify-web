@@ -485,21 +485,35 @@ export default function SessionDetail() {
 
   // Status bot bisa berubah tanpa aksi user (reconnect otomatis, proses mati), jadi status
   // disegarkan berkala tanpa mengambil ulang config.
+  // Saat modal QR/pairing terbuka, interval dipersingkat: kode pairing baru muncul di
+  // file setelah handshake WhatsApp selesai, dan polling 15 detik membuat user menunggu
+  // sampai ~15 detik ekstra setelah kode sebenarnya sudah siap.
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      void (async () => {
-        try {
-          const detail = await getSession(sessionId);
-          setSession(detail.session);
-          setPm2(detail.pm2);
-        } catch {
-          // Diamkan: percobaan berikutnya menyusul.
-        }
-      })();
-    }, 15_000);
+    const interval = qrOpen ? 2_000 : 15_000;
+    let timer = 0;
+    let stopped = false;
 
-    return () => window.clearInterval(timer);
-  }, [sessionId]);
+    // setTimeout rekursif, bukan setInterval: request bisa lebih lama dari interval
+    // (interval 2 detik saat pairing), dan setInterval akan menumpuk request paralel.
+    const tick = async () => {
+      try {
+        const detail = await getSession(sessionId);
+        setSession(detail.session);
+        setPm2(detail.pm2);
+      } catch {
+        // Diamkan: percobaan berikutnya menyusul.
+      }
+
+      if (!stopped) timer = window.setTimeout(tick, interval);
+    };
+
+    timer = window.setTimeout(tick, interval);
+
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [sessionId, qrOpen]);
 
   async function handleConnect() {
     setBusy(true);
