@@ -332,7 +332,7 @@ export default function Admin() {
             }}
           />
           {tab === 'transactions' && (
-            <Button variant="ghost" loading={bulkBusy} onClick={() => void handleBulkSync()}>
+            <Button variant="soft" loading={bulkBusy} onClick={() => void handleBulkSync()}>
               Sinkron pending
             </Button>
           )}
@@ -391,7 +391,7 @@ export default function Admin() {
                       <div className="admin-actions">
                         {t.status !== 'success' ? (
                           <Button
-                            variant="ghost"
+                            variant="soft"
                             loading={syncing === t.order_id}
                             onClick={() => void handleSync(t.order_id)}
                           >
@@ -455,7 +455,7 @@ export default function Admin() {
                     <td className="admin-cell--actions admin-col--right">
                       <div className="admin-actions">
                         <Button
-                          variant="ghost"
+                          variant="soft"
                           onClick={() => {
                             setPlanTarget(u);
                             setPlanChoice(u.plan === 'free' ? 'pro' : u.plan);
@@ -465,14 +465,14 @@ export default function Admin() {
                           Ubah plan
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="soft"
                           disabled={u.sessions === 0}
                           onClick={() => void openResetDialog(u)}
                         >
                           Reset kredensial
                         </Button>
                         <Button
-                          variant={u.is_active ? 'ghost' : 'primary'}
+                          variant={u.is_active ? 'soft' : 'primary'}
                           loading={statusBusy === u.id}
                           onClick={() => void handleToggleActive(u)}
                         >

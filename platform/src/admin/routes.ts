@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { pool } from '../db';
 import { authMiddleware } from '../auth/middleware';
 import { applyPaymentSuccessFromMidtrans, fetchMidtransStatus } from '../billing/sync';
-import { removeSessionCredentials, stopSession } from '../session/pm2-manager';
+import { getSessionRuntime, removeSessionCredentials, stopSession } from '../session/pm2-manager';
 import { clearConnectedPhone, syncStatus } from '../session/store';
 import type { BillingPlan } from '../billing/plans';
 import { isBillingPlan } from '../billing/plans';
@@ -297,7 +297,11 @@ export default async function adminRoutes(app: FastifyInstance): Promise<void> {
       }
 
       try {
-        if (['active', 'connecting', 'qr_pending'].includes(session.status)) {
+        // Sama seperti hapus credential di sisi user: status DB bisa 'disconnected'
+        // padahal proses bot masih hidup (mis. sedang pairing). Hentikan berdasarkan
+        // kondisi proses sebenarnya, bukan label status.
+        const runtime = await getSessionRuntime(sessionId);
+        if (runtime.status || ['active', 'connecting', 'qr_pending'].includes(session.status)) {
           await stopSession(sessionId);
         }
         await removeSessionCredentials(sessionId);

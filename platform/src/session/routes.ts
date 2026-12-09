@@ -275,7 +275,13 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     }
 
     // Bot harus berhenti dulu: file auth SQLite tidak boleh dihapus saat masih dipakai.
-    if (isBotRunning(session.status)) {
+    //
+    // Jangan memutuskan dari session.status: kolom itu turunan (reconcileStatus bisa
+    // menurunkannya ke 'disconnected' saat bot masih hidup, mis. sedang pairing dan
+    // connected.txt belum ada). Akibatnya credential terhapus sementara proses pm2
+    // tetap jalan dan terus mencoba pairing. Tanya kondisinya ke sumber kebenaran.
+    const runtime = await getSessionRuntime(sessionId);
+    if (runtime.status || isBotRunning(session.status)) {
       await stopSession(sessionId);
     }
 
