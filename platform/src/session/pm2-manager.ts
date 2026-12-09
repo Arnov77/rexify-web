@@ -216,6 +216,12 @@ export async function spawnSession(userId: string, sessionId: string): Promise<v
       plan === 'free' ? 'Bot ini dibuat dengan Rexify. Kunjungi rexify.rexapi.my.id' : '',
   };
 
+  // Kunci versi WhatsApp Web kalau dikonfigurasi. Diperlukan saat versi hasil
+  // fetch justru ditolak server (428 Connection Terminated berulang).
+  if (process.env.BOT_WA_VERSION) {
+    botEnv.WA_VERSION = process.env.BOT_WA_VERSION;
+  }
+
   if (isRemoteMode()) {
     // Folder instance + symlink core dikerjakan Bot Runner; platform tetap pemilik config.json.
     const configFile = await generateConfig(sessionId);

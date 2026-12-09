@@ -87,6 +87,7 @@ export default function Account() {
       userEmail={user?.email ?? ''}
       plan={user?.plan ?? 'free'}
       trialEndsAt={user?.trial_ends_at ?? null}
+      isAdmin={user?.is_admin === true}
       onLogout={logout}
     >
       <div className="account-grid">

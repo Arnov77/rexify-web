@@ -232,6 +232,7 @@ export default function Dashboard() {
       userEmail={user?.email ?? ''}
       plan={user?.plan ?? 'free'}
       trialEndsAt={user?.trial_ends_at ?? null}
+      isAdmin={user?.is_admin === true}
       sessions={sidebarSessions}
       onLogout={logout}
     >

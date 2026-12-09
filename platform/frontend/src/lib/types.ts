@@ -10,6 +10,8 @@ export interface ApiUser {
   // Dari /api/me: apakah akun punya password sendiri dan/atau tertaut ke Google.
   has_password?: boolean;
   has_google?: boolean;
+  // Admin platform: sidebar menampilkan pintasan /admin. Otorisasi tetap di server.
+  is_admin?: boolean;
 }
 
 export interface AuthResponse {

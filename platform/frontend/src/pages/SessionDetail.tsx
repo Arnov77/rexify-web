@@ -710,6 +710,7 @@ export default function SessionDetail() {
       userEmail={user?.email ?? ''}
       plan={user?.plan ?? 'free'}
       trialEndsAt={user?.trial_ends_at ?? null}
+      isAdmin={user?.is_admin === true}
       activeSession={{
         id: sessionId,
         label: session?.label ?? null,

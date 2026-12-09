@@ -132,6 +132,7 @@ export default function Billing() {
       userEmail={user?.email ?? ''}
       plan={plan}
       trialEndsAt={user?.trial_ends_at ?? null}
+      isAdmin={user?.is_admin === true}
       onLogout={logout}
     >
       {/* Section 1 — status plan saat ini */}

@@ -308,3 +308,13 @@ export function IconEdit(props: IconProps) {
     </FilledSvg>
   );
 }
+
+// Perisai dengan centang — penanda akses admin.
+export function IconShield(props: IconProps) {
+  return (
+    <FilledSvg {...props}>
+      <path d="M8 0.75 1.5 3.2v4.6c0 3.55 2.77 6.8 6.5 7.7 3.73-.9 6.5-4.15 6.5-7.7V3.2zm0 1.07 5.5 2.08v3.9c0 3.02-2.33 5.79-5.5 6.6-3.17-.81-5.5-3.58-5.5-6.6v-3.9z" />
+      <path d="M10.85 5.65a.5.5 0 0 0-.7 0L7.4 8.4 6.35 7.36a.5.5 0 1 0-.7.7l1.4 1.4a.5.5 0 0 0 .7 0l3.1-3.1a.5.5 0 0 0 0-.71" />
+    </FilledSvg>
+  );
+}

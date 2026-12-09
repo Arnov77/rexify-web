@@ -18,6 +18,9 @@ export interface AuthUser {
   has_password: boolean;
   // true kalau akun tertaut ke akun Google.
   has_google: boolean;
+  // true untuk admin platform (users.is_admin). Dipakai sidebar untuk menampilkan
+  // pintasan ke /admin; otorisasi sebenarnya tetap dicek di endpoint admin.
+  is_admin: boolean;
 }
 
 export interface UserRow {
@@ -33,6 +36,7 @@ export interface UserRow {
   token_version: number;
   // false = akun dinonaktifkan admin. Login dan semua request ditolak.
   is_active?: boolean;
+  is_admin?: boolean;
   created_at: Date;
   updated_at: Date;
 }

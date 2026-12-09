@@ -42,7 +42,7 @@ async function authenticate(
   }
 
   const { rows } = await pool.query<UserRow & { google_id: string | null }>(
-    `SELECT id, email, password_hash, google_id, plan, trial_ends_at, plan_expires_at, email_verified, token_version, created_at, updated_at, is_active
+    `SELECT id, email, password_hash, google_id, plan, trial_ends_at, plan_expires_at, email_verified, token_version, created_at, updated_at, is_active, is_admin
      FROM users WHERE id = $1::uuid`,
     [payload.userId],
   );
@@ -84,6 +84,7 @@ async function authenticate(
     email_verified: user.email_verified,
     has_password: user.password_hash !== null,
     has_google: user.google_id !== null,
+    is_admin: user.is_admin === true,
   };
 
   const allowedWhileUnverified = UNVERIFIED_ALLOWED.has(request.url.split('?')[0]);

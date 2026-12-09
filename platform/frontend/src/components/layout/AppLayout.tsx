@@ -10,6 +10,8 @@ interface AppLayoutProps {
   userEmail: string;
   plan: string;
   trialEndsAt: string | null;
+  // Admin platform: Sidebar menampilkan pintasan ke /admin.
+  isAdmin?: boolean;
   onLogout: () => void;
   activeSession?: ActiveSessionInfo;
   // List bot untuk sidebar (hanya dipakai di Dashboard).
@@ -29,6 +31,7 @@ export default function AppLayout({
   userEmail,
   plan,
   trialEndsAt,
+  isAdmin,
   onLogout,
   activeSession,
   sessions,
@@ -78,6 +81,7 @@ export default function AppLayout({
         userEmail={userEmail}
         plan={plan}
         trialEndsAt={trialEndsAt}
+        isAdmin={isAdmin}
         activeSession={activeSession}
         sessions={sessions}
         onToggleCollapse={toggleSidebar}

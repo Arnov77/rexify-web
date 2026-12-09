@@ -8,6 +8,7 @@ import {
   IconLogout,
   IconMoon,
   IconPlugins,
+  IconShield,
   IconSun,
   IconUser,
 } from '../icons';
@@ -30,6 +31,8 @@ interface SidebarProps {
   userEmail: string;
   plan: string;
   trialEndsAt: string | null;
+  // Admin platform: tampilkan pintasan ke /admin. Server tetap memverifikasi akses.
+  isAdmin?: boolean;
   activeSession?: ActiveSessionInfo;
   // List bot yang tampil di sidebar selama berada di Dashboard.
   sessions?: Array<{ id: string; label: string | null; status: string }>;
@@ -53,6 +56,7 @@ export default function Sidebar({
   userEmail,
   plan,
   trialEndsAt,
+  isAdmin,
   activeSession,
   sessions,
   onToggleCollapse,
@@ -127,6 +131,20 @@ export default function Sidebar({
           <IconUser />
           {!collapsed && <span className="nav-item__label">Akun</span>}
         </NavLink>
+
+        {/* Pintasan admin: hanya dirender untuk akun dengan users.is_admin.
+            Endpoint /api/admin/* tetap memverifikasi akses di server. */}
+        {isAdmin && (
+          <NavLink
+            to="/admin"
+            className={({ isActive }) => (isActive ? 'nav-item nav-item--active' : 'nav-item')}
+            title={collapsed ? 'Admin' : undefined}
+            onClick={onNavigate}
+          >
+            <IconShield />
+            {!collapsed && <span className="nav-item__label">Admin</span>}
+          </NavLink>
+        )}
 
         {!collapsed && sessions && sessions.length > 0 && (
           <div className="session-subnav">
