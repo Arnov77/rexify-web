@@ -68,3 +68,138 @@
     color: #574fd6;
   }
 }
+
+/* ── Tabel dashboard admin ──
+   Di desktop tampil sebagai tabel biasa. Di mobile tiap baris jadi kartu
+   bertumpuk: 6-7 kolom tidak muat di layar sempit dan saling menempel. */
+
+.admin-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.admin-table th {
+  padding: 10px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.admin-table th.admin-col--right {
+  text-align: right;
+}
+
+.admin-table td {
+  padding: 12px 10px;
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.admin-table td.admin-col--right {
+  text-align: right;
+}
+
+.admin-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.admin-empty {
+  padding: 20px 10px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .admin-table-wrap {
+    overflow-x: visible;
+  }
+
+  /* Label kolom pindah ke setiap sel lewat data-label. */
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table tr {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 6px 2px;
+    margin-bottom: 10px;
+  }
+
+  .admin-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .admin-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0;
+    padding: 7px 12px;
+    text-align: right;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-align: left;
+  }
+
+  /* Sel pertama jadi judul kartu (tanpa label). */
+  .admin-table td.admin-cell--title {
+    justify-content: flex-start;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding-bottom: 2px;
+  }
+
+  .admin-table td.admin-cell--title::before {
+    content: none;
+  }
+
+  /* Sel aksi: label disembunyikan, tombol rata kanan. */
+  .admin-table td.admin-cell--actions {
+    display: block;
+    text-align: right;
+    padding-top: 10px;
+  }
+
+  .admin-table td.admin-cell--actions::before {
+    content: none;
+  }
+
+  .admin-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .admin-table td.admin-cell--empty {
+    display: block;
+    text-align: center;
+  }
+
+  .admin-table td.admin-cell--empty::before {
+    content: none;
+  }
+}

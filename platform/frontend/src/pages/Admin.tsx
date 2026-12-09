@@ -361,50 +361,52 @@ export default function Admin() {
         {loading && <p style={{ color: 'var(--color-text-muted)' }}>Memuat…</p>}
 
         {!loading && tab === 'transactions' && (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.85rem' }}>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
               <thead>
-                <tr style={{ textAlign: 'left', color: 'var(--color-text-muted)' }}>
-                  <th style={{ padding: '8px 6px' }}>Email</th>
-                  <th style={{ padding: '8px 6px' }}>Plan</th>
-                  <th style={{ padding: '8px 6px' }}>Nominal</th>
-                  <th style={{ padding: '8px 6px' }}>Status</th>
-                  <th style={{ padding: '8px 6px' }}>Dibuat</th>
-                  <th style={{ padding: '8px 6px' }} />
+                <tr>
+                  <th>Email</th>
+                  <th>Plan</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th>Dibuat</th>
+                  <th className="admin-col--right">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {transactions.map((t) => (
-                  <tr key={t.order_id} style={{ borderTop: '1px solid var(--color-border)' }}>
-                    <td style={{ padding: '10px 6px' }}>{t.email}</td>
-                    <td style={{ padding: '10px 6px' }}>{planLabel(t.plan)}</td>
-                    <td style={{ padding: '10px 6px' }}>{formatRupiah(t.amount)}</td>
-                    <td style={{ padding: '10px 6px' }}>
-                      <span
-                        className={`admin-pill admin-pill--${t.status}`}
-                      >
+                  <tr key={t.order_id}>
+                    <td className="admin-cell--title" data-label="Email">{t.email}</td>
+                    <td data-label="Plan">{planLabel(t.plan)}</td>
+                    <td data-label="Nominal">{formatRupiah(t.amount)}</td>
+                    <td data-label="Status">
+                      <span className={`admin-pill admin-pill--${t.status}`}>
                         {STATUS_LABEL[t.status] ?? t.status}
                       </span>
                     </td>
-                    <td style={{ padding: '10px 6px', color: 'var(--color-text-muted)' }}>
+                    <td data-label="Dibuat" style={{ color: 'var(--color-text-muted)' }}>
                       {formatDate(t.created_at)}
                     </td>
-                    <td style={{ padding: '10px 6px', textAlign: 'right' }}>
-                      {t.status !== 'success' && (
-                        <Button
-                          variant="ghost"
-                          loading={syncing === t.order_id}
-                          onClick={() => void handleSync(t.order_id)}
-                        >
-                          Sinkron
-                        </Button>
-                      )}
+                    <td className="admin-cell--actions admin-col--right">
+                      <div className="admin-actions">
+                        {t.status !== 'success' ? (
+                          <Button
+                            variant="ghost"
+                            loading={syncing === t.order_id}
+                            onClick={() => void handleSync(t.order_id)}
+                          >
+                            Sinkron
+                          </Button>
+                        ) : (
+                          <span style={{ fontSize: '.75rem', color: 'var(--color-text-muted)' }}>—</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
                 {!transactions.length && (
                   <tr>
-                    <td colSpan={6} style={{ padding: 16, color: 'var(--color-text-muted)' }}>
+                    <td colSpan={6} className="admin-cell--empty admin-empty">
                       Tidak ada transaksi.
                     </td>
                   </tr>
@@ -415,72 +417,74 @@ export default function Admin() {
         )}
 
         {!loading && tab === 'users' && (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.85rem' }}>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
               <thead>
-                <tr style={{ textAlign: 'left', color: 'var(--color-text-muted)' }}>
-                  <th style={{ padding: '8px 6px' }}>Email</th>
-                  <th style={{ padding: '8px 6px' }}>Plan</th>
-                  <th style={{ padding: '8px 6px' }}>Berakhir</th>
-                  <th style={{ padding: '8px 6px' }}>Bot</th>
-                  <th style={{ padding: '8px 6px' }}>Daftar</th>
-                  <th style={{ padding: '8px 6px' }}>Status</th>
-                  <th style={{ padding: '8px 6px' }} />
+                <tr>
+                  <th>Email</th>
+                  <th>Plan</th>
+                  <th>Berakhir</th>
+                  <th>Bot</th>
+                  <th>Daftar</th>
+                  <th>Status</th>
+                  <th className="admin-col--right">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((u) => (
-                  <tr key={u.id} style={{ borderTop: '1px solid var(--color-border)' }}>
-                    <td style={{ padding: '10px 6px' }}>
+                  <tr key={u.id}>
+                    <td className="admin-cell--title" data-label="Email">
                       {u.email}
                       {u.is_admin && (
                         <span className="admin-pill admin-pill--admin">admin</span>
                       )}
                     </td>
-                    <td style={{ padding: '10px 6px' }}>{planLabel(u.plan)}</td>
-                    <td style={{ padding: '10px 6px', color: 'var(--color-text-muted)' }}>
+                    <td data-label="Plan">{planLabel(u.plan)}</td>
+                    <td data-label="Berakhir" style={{ color: 'var(--color-text-muted)' }}>
                       {formatDate(u.plan_expires_at)}
                     </td>
-                    <td style={{ padding: '10px 6px' }}>{u.sessions}</td>
-                    <td style={{ padding: '10px 6px', color: 'var(--color-text-muted)' }}>
+                    <td data-label="Bot">{u.sessions}</td>
+                    <td data-label="Daftar" style={{ color: 'var(--color-text-muted)' }}>
                       {formatDate(u.created_at)}
                     </td>
-                    <td style={{ padding: '10px 6px' }}>
+                    <td data-label="Status">
                       <span className={`admin-pill ${u.is_active ? 'admin-pill--success' : 'admin-pill--failed'}`}>
                         {u.is_active ? 'aktif' : 'nonaktif'}
                       </span>
                     </td>
-                    <td style={{ padding: '10px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      <Button
-                        variant="ghost"
-                        onClick={() => {
-                          setPlanTarget(u);
-                          setPlanChoice(u.plan === 'free' ? 'pro' : u.plan);
-                          setPlanDays(30);
-                        }}
-                      >
-                        Ubah plan
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        disabled={u.sessions === 0}
-                        onClick={() => void openResetDialog(u)}
-                      >
-                        Reset kredensial
-                      </Button>
-                      <Button
-                        variant={u.is_active ? 'ghost' : 'primary'}
-                        loading={statusBusy === u.id}
-                        onClick={() => void handleToggleActive(u)}
-                      >
-                        {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                      </Button>
+                    <td className="admin-cell--actions admin-col--right">
+                      <div className="admin-actions">
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            setPlanTarget(u);
+                            setPlanChoice(u.plan === 'free' ? 'pro' : u.plan);
+                            setPlanDays(30);
+                          }}
+                        >
+                          Ubah plan
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          disabled={u.sessions === 0}
+                          onClick={() => void openResetDialog(u)}
+                        >
+                          Reset kredensial
+                        </Button>
+                        <Button
+                          variant={u.is_active ? 'ghost' : 'primary'}
+                          loading={statusBusy === u.id}
+                          onClick={() => void handleToggleActive(u)}
+                        >
+                          {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
                 {!users.length && (
                   <tr>
-                    <td colSpan={7} style={{ padding: 16, color: 'var(--color-text-muted)' }}>
+                    <td colSpan={7} className="admin-cell--empty admin-empty">
                       Tidak ada user.
                     </td>
                   </tr>
