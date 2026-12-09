@@ -61,7 +61,7 @@ async function authenticate(
   if (user.is_active === false) {
     await reply.code(403).send({
       error: 'ACCOUNT_DISABLED',
-      message: 'Akun ini dinonaktifkan. Hubungi admin untuk informasi lebih lanjut',
+      message: 'Akun dinonaktifkan. Hubungi admin jika menurutmu ini sebuah kesalahan.',
     });
     return null;
   }

@@ -68,6 +68,8 @@ export default function Admin() {
   const [planDays, setPlanDays] = useState(30);
   const [planBusy, setPlanBusy] = useState(false);
   const [statusBusy, setStatusBusy] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<AdminUser | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
   const [resetTarget, setResetTarget] = useState<{ id: string; email: string } | null>(null);
   const [resetBusy, setResetBusy] = useState(false);
   const [resetBots, setResetBots] = useState<AdminBot[]>([]);
@@ -182,11 +184,7 @@ export default function Admin() {
     }
   }
 
-  async function handleToggleActive(u: AdminUser) {
-    const next = !u.is_active;
-    if (!next && !window.confirm(`Nonaktifkan ${u.email}? Semua bot miliknya akan dihentikan dan dia tidak bisa login.`)) {
-      return;
-    }
+  async function applyActive(u: AdminUser, next: boolean) {
     setStatusBusy(u.id);
     try {
       const res = await setUserActive(u.id, next);
@@ -201,7 +199,19 @@ export default function Admin() {
       showToast(err instanceof ApiError ? err.message : 'Gagal mengubah status akun', 'error');
     } finally {
       setStatusBusy(null);
+      setConfirmTarget(null);
+      setConfirmBusy(false);
     }
+  }
+
+  // Nonaktifkan = aksi berdampak besar (bot mati, token dicabut), jadi lewat modal
+  // konfirmasi. Aktifkan kembali cukup satu klik karena tidak memutus apa pun.
+  function handleToggleActive(u: AdminUser) {
+    if (u.is_active) {
+      setConfirmTarget(u);
+      return;
+    }
+    void applyActive(u, true);
   }
 
   async function openResetDialog(u: AdminUser) {
@@ -480,6 +490,68 @@ export default function Admin() {
           </div>
         )}
       </section>
+      {confirmTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-disable-title"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 60,
+          }}
+          onClick={() => !confirmBusy && setConfirmTarget(null)}
+        >
+          <div
+            className="card"
+            style={{ padding: 22, width: '100%', maxWidth: 400 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="confirm-disable-title" style={{ margin: '0 0 8px', fontSize: '1.1rem' }}>
+              Nonaktifkan akun?
+            </h2>
+            <p style={{ margin: '0 0 10px', fontSize: '.88rem' }}>
+              <strong>{confirmTarget.email}</strong>
+            </p>
+            <ul
+              style={{
+                margin: '0 0 16px',
+                paddingLeft: 18,
+                fontSize: '.82rem',
+                color: 'var(--color-text-muted)',
+                lineHeight: 1.7,
+              }}
+            >
+              <li>Semua bot miliknya ({confirmTarget.sessions}) akan dihentikan</li>
+              <li>Dia langsung keluar dari semua perangkat</li>
+              <li>Tidak bisa login sampai diaktifkan kembali</li>
+              <li>Data dan riwayat tetap tersimpan</li>
+            </ul>
+
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <Button variant="ghost" onClick={() => setConfirmTarget(null)} disabled={confirmBusy}>
+                Batal
+              </Button>
+              <Button
+                variant="danger"
+                loading={confirmBusy}
+                onClick={() => {
+                  setConfirmBusy(true);
+                  void applyActive(confirmTarget, false);
+                }}
+              >
+                Nonaktifkan
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {resetTarget && (
         <div
           role="dialog"
