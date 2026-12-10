@@ -120,7 +120,9 @@
   --color-warning: #b45309;
   --color-warning-muted: #b4530918;
   --color-primary: #574fd6;
+  --color-primary-hover: #453fc0;
   --color-primary-muted: #574fd622;
+  --color-primary-strong: color-mix(in srgb, #453fc0 85%, #000000);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.16);

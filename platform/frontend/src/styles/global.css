@@ -66,8 +66,15 @@ p {
 }
 
 a {
-  color: inherit;
+  color: var(--color-primary);
   text-decoration: none;
+}
+
+/* Link yang sengaja netral (mis. di dalam tombol/card) tetap inherit */
+a.btn,
+a.nav-link,
+.stat-card__badge a {
+  color: inherit;
 }
 
 button,
