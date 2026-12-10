@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import NoBotUpsell from '../components/dashboard/NoBotUpsell';
 import AddSessionModal from '../components/session/AddSessionModal';
@@ -18,9 +19,11 @@ import {
   disconnectSession,
   getCommandCatalog,
   getConfig,
+  fetchDashboardStats,
   listSessions,
   restartSession,
 } from '../lib/sessions';
+
 import type { Session } from '../lib/types';
 import '../styles/dashboard.css';
 
@@ -63,6 +66,17 @@ export default function Dashboard() {
   // Bot yang panel log-nya terbuka (satu panel sekaligus, menempel di kartunya).
   const [logSessionId, setLogSessionId] = useState<string | null>(() => readStoredConsole());
   const [restartingId, setRestartingId] = useState<string | null>(null);
+  const [stats, setStats] = useState<{ sessionsTotal: number; sessionsActive: number; userGroups: number } | null>(null);
+
+  function formatExpiry(iso: string | null | undefined): string {
+    if (!iso) return '—'
+    const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return '—'
+    return d.toLocaleString('id-ID', {
+      day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    }).replace(' WIB', '')
+  }
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -83,6 +97,9 @@ export default function Dashboard() {
         }),
       );
       setCommandCounts(Object.fromEntries(counts));
+
+      const dashStats = await fetchDashboardStats().catch(() => null);
+      if (dashStats) setStats(dashStats);
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : 'Gagal memuat bot');
     } finally {
@@ -236,6 +253,34 @@ export default function Dashboard() {
       sessions={sidebarSessions}
       onLogout={logout}
     >
+      {/* Ringkasan atas: server online, statistik user/grup, paket & masa aktif */}
+      <div className="stat-cards">
+        <div className="stat-card">
+          <span className="stat-card__label">Server</span>
+          <span className="stat-card__value">
+            {stats ? `${stats.sessionsActive}/${stats.sessionsTotal}` : '—'} Online
+          </span>
+          <span className="stat-card__badge">{stats?.sessionsTotal ?? 0} bot</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-card__label">Statistik</span>
+          <span className="stat-card__value">{stats ? stats.userGroups.toLocaleString('id-ID') : '—'}</span>
+          <span className="stat-card__badge">User/Grup</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-card__label">Paket</span>
+          <span className="stat-card__value">{user?.plan === 'free' ? 'Trial Member' : user?.plan ?? '—'}</span>
+          <Link to="/billing" className="stat-card__link">Lihat paket &amp; harga</Link>
+        </div>
+        <div className="stat-card">
+          <span className="stat-card__label">Masa aktif</span>
+          <span className="stat-card__value stat-card__value--sm">
+            {formatExpiry(user?.plan_expires_at ?? user?.trial_ends_at)}
+          </span>
+          <span className="stat-card__badge">{user?.plan === 'free' ? 'Trial Member' : 'Pro'}</span>
+        </div>
+      </div>
+
       {sessions.length > 0 && (
         <div className="dashboard-toolbar">
           <p className="caption">

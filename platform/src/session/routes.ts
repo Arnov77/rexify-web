@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'fs'
 import type { FastifyInstance } from 'fastify';
 import { invalidateCache, createDefaultConfig } from '../config/bot-config';
 import { applyConfigToBot } from '../config/generator';
@@ -173,6 +174,23 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     const sessions = await listSessions(request.user.id);
     return { sessions: await reconcileStatus(sessions) };
   });
+
+  // Ringkasan untuk card dashboard: jumlah bot aktif + statistik user/grup
+  // gabungan dari db.json tiap instance bot milik user.
+  app.get('/api/dashboard-stats', async (request) => {
+    const sessions = await listSessions(request.user.id);
+    const active = sessions.filter((s) => s.status === 'active').length;
+    let userGroups = 0
+    for (const s of sessions) {
+      try {
+        const file = `/root/rexify-bot/instances/${s.id}/data/db.json`
+        if (!existsSync(file)) continue
+        const db = JSON.parse(readFileSync(file, 'utf8'))
+        userGroups += Object.keys(db.users ?? {}).length + Object.keys(db.chats ?? {}).length
+      } catch { /* instance belum punya db, lewati */ }
+    }
+    return { sessionsTotal: sessions.length, sessionsActive: active, userGroups }
+  })
 
   app.get('/api/sessions/:sessionId', async (request, reply) => {
     const { sessionId } = request.params as SessionParams;

@@ -352,3 +352,76 @@
 .console-status--off {
   color: var(--color-error);
 }
+/* Kartu ringkasan di atas daftar bot (Dashboard). */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.stat-card__label {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-card__value {
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-card__value--sm {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.stat-card__badge {
+  align-self: flex-start;
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.stat-card__link {
+  align-self: flex-start;
+  font-size: var(--text-caption);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.stat-card__link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+  }
+  .stat-card {
+    padding: var(--space-sm) var(--space-md);
+  }
+  .stat-card__value {
+    font-size: var(--text-body-lg, var(--text-body));
+  }
+}

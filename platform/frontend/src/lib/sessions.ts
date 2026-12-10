@@ -24,6 +24,16 @@ export function listSessions(): Promise<Session[]> {
   return apiRequest<{ sessions: Session[] }>('/sessions').then((data) => data.sessions);
 }
 
+export interface DashboardStats {
+  sessionsTotal: number;
+  sessionsActive: number;
+  userGroups: number;
+}
+
+export function fetchDashboardStats(): Promise<DashboardStats> {
+  return apiRequest<DashboardStats>('/dashboard-stats');
+}
+
 export function createSession(input: CreateSessionInput): Promise<Session> {
   return apiRequest<{ session: Session }>('/sessions', {
     method: 'POST',
