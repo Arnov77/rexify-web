@@ -1075,6 +1075,42 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
+                    <legend className="settings-group__title">Batasan</legend>
+
+                    <div className="auto-switch-row">
+                      <div className="auto-switch-row__text">
+                        <span className="auto-switch-row__label">Hanya grup</span>
+                        <span className="auto-switch-row__hint">Abaikan semua private chat / DM</span>
+                      </div>
+                      <label className="auto-switch">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={settings.onlygrup === true}
+                          onChange={(event) => updateSetting('onlygrup', event.target.checked)}
+                        />
+                        <span className="auto-switch__track" aria-hidden="true" />
+                      </label>
+                    </div>
+
+                    <div className="auto-switch-row">
+                      <div className="auto-switch-row__text">
+                        <span className="auto-switch-row__label">Mode self</span>
+                        <span className="auto-switch-row__hint">Hanya owner yang bisa pakai bot</span>
+                      </div>
+                      <label className="auto-switch">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={settings.self === true}
+                          onChange={(event) => updateSetting('self', event.target.checked)}
+                        />
+                        <span className="auto-switch__track" aria-hidden="true" />
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="settings-group">
                     <legend className="settings-group__title">Batas harian</legend>
                     <div className="settings-grid">
                       <Input

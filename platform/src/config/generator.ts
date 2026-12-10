@@ -90,6 +90,9 @@ export async function generateConfig(sessionId: string): Promise<BotConfigFile> 
     autoread: cs.autoread ?? false,
     autostatus_view: cs.autostatus_view ?? false,
     autostatus_like: cs.autostatus_like ?? false,
+    // Batasan chat: onlygrup disip handler (block DM), self di handler utama.
+    onlygrup: cs.onlygrup ?? false,
+    self: cs.self ?? false,
     // token.rex / token.jerexd: pakai key user kalau diisi, fallback ke env platform.
     // token.jerexd dibuka untuk semua plan. Yang di-gate per plan adalah fitur premiumnya
     // (lihat PLAN_FORCED_DISABLED_FILES), bukan seluruh akses API.

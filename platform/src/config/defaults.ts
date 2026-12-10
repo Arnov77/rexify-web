@@ -105,6 +105,8 @@ export const DEFAULT_CUSTOM_SETTINGS: CustomSettings = {
   autoread: false,
   autostatus_view: false,
   autostatus_like: false,
+  onlygrup: false,
+  self: false,
 
   // API keys
   token_rex: '',
@@ -174,6 +176,8 @@ export function defaultBotConfig(): BotConfigFile {
     autoread: false,
     autostatus_view: false,
     autostatus_like: false,
+    onlygrup: false,
+    self: false,
     welcome_msg: { ...DEFAULT_WELCOME_MSG },
     commands_disabled: [...DEFAULT_COMMANDS_DISABLED],
     ai: { ...DEFAULT_AI_SETTINGS },

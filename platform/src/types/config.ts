@@ -133,6 +133,10 @@ export interface CustomSettings {
   autostatus_view: boolean;
   autostatus_like: boolean;
 
+  // Batasan chat: hanya grup / mode self (hanya owner)
+  onlygrup: boolean;
+  self: boolean;
+
   // API keys (opsional, diisi user sendiri; kalau kosong platform inject dari env)
   token_rex: string;
   token_jerexd: string;
@@ -209,6 +213,8 @@ export interface BotConfigFile {
   autoread: boolean;
   autostatus_view: boolean;
   autostatus_like: boolean;
+  onlygrup: boolean;
+  self: boolean;
   welcome_msg: WelcomeMsg;
   commands_disabled: string[];
   // Dibaca core sebagai global.ai (lihat core/lib/global.js dan plugins/ai/auto-ai.js).

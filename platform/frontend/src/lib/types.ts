@@ -240,6 +240,10 @@ export interface CustomSettings {
   autostatus_view: boolean;
   autostatus_like: boolean;
 
+  // Batasan chat: hanya grup / mode self (hanya owner)
+  onlygrup: boolean;
+  self: boolean;
+
   // API keys (opsional, diisi user sendiri; kalau kosong platform inject dari env)
   token_rex: string;
   token_jerexd: string;

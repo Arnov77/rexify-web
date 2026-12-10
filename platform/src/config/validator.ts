@@ -183,8 +183,8 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
     result.readReceipt = input.readReceipt;
   }
 
-  // Auto suite toggle (autoread, autostatus_view, autostatus_like)
-  for (const field of ['autoread', 'autostatus_view', 'autostatus_like'] as const) {
+  // Auto suite + batasan chat (autoread, autostatus_*, onlygrup, self)
+  for (const field of ['autoread', 'autostatus_view', 'autostatus_like', 'onlygrup', 'self'] as const) {
     const value = (input as Record<string, unknown>)[field];
     if (value !== undefined) {
       if (typeof value !== 'boolean') {
