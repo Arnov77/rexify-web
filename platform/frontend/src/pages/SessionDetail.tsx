@@ -1023,6 +1023,39 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
+                    <legend className="settings-group__title">Fitur otomatis</legend>
+                    <div className="settings-grid">
+                      <label className="pkg-toggle">
+                        <input
+                          type="checkbox"
+                          checked={settings.autoread === true}
+                          onChange={(event) => updateSetting('autoread', event.target.checked)}
+                        />{' '}
+                        Auto read chat
+                      </label>
+                      <label className="pkg-toggle">
+                        <input
+                          type="checkbox"
+                          checked={settings.autostatus_view === true}
+                          onChange={(event) => updateSetting('autostatus_view', event.target.checked)}
+                        />{' '}
+                        Auto lihat status
+                      </label>
+                      <label className="pkg-toggle">
+                        <input
+                          type="checkbox"
+                          checked={settings.autostatus_like === true}
+                          onChange={(event) => updateSetting('autostatus_like', event.target.checked)}
+                        />{' '}
+                        Auto like status 💚
+                      </label>
+                    </div>
+                    <p className="caption">
+                      Auto like mengirim reaksi 💚 ke setiap status baru yang masuk.
+                    </p>
+                  </fieldset>
+
+                  <fieldset className="settings-group">
                     <legend className="settings-group__title">Batas harian</legend>
                     <div className="settings-grid">
                       <Input

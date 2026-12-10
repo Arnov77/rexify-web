@@ -128,6 +128,11 @@ export interface CustomSettings {
   typingDelay: number;
   readReceipt: boolean;
 
+  // Auto suite: baca chat, lihat status, like status
+  autoread: boolean;
+  autostatus_view: boolean;
+  autostatus_like: boolean;
+
   // API keys (opsional, diisi user sendiri; kalau kosong platform inject dari env)
   token_rex: string;
   token_jerexd: string;
@@ -201,6 +206,9 @@ export interface BotConfigFile {
   apikey: { rex: string; jerexd: string };
   token: { rex: string; jerexd: string };
   auto_reply: AutoReplyRule[];
+  autoread: boolean;
+  autostatus_view: boolean;
+  autostatus_like: boolean;
   welcome_msg: WelcomeMsg;
   commands_disabled: string[];
   // Dibaca core sebagai global.ai (lihat core/lib/global.js dan plugins/ai/auto-ai.js).

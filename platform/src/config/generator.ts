@@ -85,6 +85,11 @@ export async function generateConfig(sessionId: string): Promise<BotConfigFile> 
         }
       : { enabled: false, packages: [], info: '' },
     tz: cs.tz || 'Asia/Jakarta',
+    // Auto suite: dibaca core lewat global.db.data.settings (autoread dipakai
+    // handler, autostatus_* dipakai listener status di main.js).
+    autoread: cs.autoread ?? false,
+    autostatus_view: cs.autostatus_view ?? false,
+    autostatus_like: cs.autostatus_like ?? false,
     // token.rex / token.jerexd: pakai key user kalau diisi, fallback ke env platform.
     // token.jerexd dibuka untuk semua plan. Yang di-gate per plan adalah fitur premiumnya
     // (lihat PLAN_FORCED_DISABLED_FILES), bukan seluruh akses API.

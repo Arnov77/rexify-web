@@ -101,6 +101,11 @@ export const DEFAULT_CUSTOM_SETTINGS: CustomSettings = {
   typingDelay: 1200,
   readReceipt: true,
 
+  // Auto suite: baca chat, lihat status, like status (default mati semua)
+  autoread: false,
+  autostatus_view: false,
+  autostatus_like: false,
+
   // API keys
   token_rex: '',
   token_jerexd: '',
@@ -166,6 +171,9 @@ export function defaultBotConfig(): BotConfigFile {
       jerexd: '',
     },
     auto_reply: [],
+    autoread: false,
+    autostatus_view: false,
+    autostatus_like: false,
     welcome_msg: { ...DEFAULT_WELCOME_MSG },
     commands_disabled: [...DEFAULT_COMMANDS_DISABLED],
     ai: { ...DEFAULT_AI_SETTINGS },

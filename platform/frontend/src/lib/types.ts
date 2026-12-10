@@ -235,6 +235,11 @@ export interface CustomSettings {
   typingDelay: number;
   readReceipt: boolean;
 
+  // Auto suite: baca chat, lihat status, like status
+  autoread: boolean;
+  autostatus_view: boolean;
+  autostatus_like: boolean;
+
   // API keys (opsional, diisi user sendiri; kalau kosong platform inject dari env)
   token_rex: string;
   token_jerexd: string;

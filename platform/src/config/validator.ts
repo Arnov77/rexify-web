@@ -183,6 +183,17 @@ export function validateCustomSettings(input: unknown): Partial<CustomSettings> 
     result.readReceipt = input.readReceipt;
   }
 
+  // Auto suite toggle (autoread, autostatus_view, autostatus_like)
+  for (const field of ['autoread', 'autostatus_view', 'autostatus_like'] as const) {
+    const value = (input as Record<string, unknown>)[field];
+    if (value !== undefined) {
+      if (typeof value !== 'boolean') {
+        throw new ValidationError(`${field} harus aktif atau nonaktif`);
+      }
+      result[field] = value;
+    }
+  }
+
   for (const field of ['limit_free', 'limit_premium'] as const) {
     const value = input[field];
     if (value === undefined) continue;
