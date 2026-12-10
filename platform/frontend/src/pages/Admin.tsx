@@ -478,7 +478,9 @@ export default function Admin() {
                     <td data-label="Berakhir" style={{ color: 'var(--color-text-muted)' }}>
                       {formatDate(u.plan_expires_at)}
                     </td>
-                    <td data-label="Bot">{u.sessions}</td>
+                    <td data-label="Bot">
+                      {u.sessions_running ?? 0}/{u.sessions} jalan
+                    </td>
                     <td data-label="Daftar" style={{ color: 'var(--color-text-muted)' }}>
                       {formatDate(u.created_at)}
                     </td>

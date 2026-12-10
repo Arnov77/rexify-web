@@ -18,7 +18,8 @@ export interface AdminUser {
   created_at: string;
   is_admin: boolean;
   is_active: boolean;
-  sessions: number;
+  sessions: number;        // total bot yang pernah dibuat
+  sessions_running?: number; // bot yang sedang berjalan (connecting/qr_pending/active)
 }
 
 export interface AccountStatusResult {

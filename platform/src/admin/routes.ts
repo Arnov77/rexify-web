@@ -83,6 +83,9 @@ export default async function adminRoutes(app: FastifyInstance): Promise<void> {
       const { rows } = await pool.query(
         `SELECT u.id, u.email, u.plan, u.plan_expires_at, u.created_at, u.is_admin,
                 COALESCE(u.is_active, true) AS is_active,
+                (SELECT count(*)::int FROM sessions s
+                  WHERE s.user_id = u.id
+                    AND s.status IN ('connecting', 'qr_pending', 'active')) AS sessions_running,
                 (SELECT count(*)::int FROM sessions s WHERE s.user_id = u.id) AS sessions
            FROM users u
           WHERE ($1 = '' OR u.email ILIKE '%' || $1 || '%')
