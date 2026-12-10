@@ -553,3 +553,15 @@
     width: auto;
   }
 }
+/* Tombol utama di kartu upsell (Buat bot): full-width di mobile supaya
+   mudah disentuh (min 44px tinggi sudah dari .btn). */
+@media (max-width: 767px) {
+  .no-bot-upsell__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .no-bot-upsell__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
