@@ -39,7 +39,8 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
   }, [onClose]);
 
   function handlePhoneChange(value: string) {
-    // Hanya angka yang diterima; format internasional tanpa tanda +.
+    // Terima format apa pun (+62-812-3456-7890, spasi, tanda hubung) tapi
+    // simpan hanya digitnya; angka 0 depan otomatis jadi 62 di backend.
     setPhone(value.replace(/\D/g, ''));
     if (phoneError) setPhoneError(null);
   }
@@ -115,15 +116,15 @@ export default function AddSessionModal({ onClose, onCreated }: AddSessionModalP
         <Input
           ref={phoneRef}
           label="Nomor WhatsApp"
-          placeholder="628123456789"
-          hint="Gunakan format internasional tanpa +"
+          placeholder="+62 812-3456-7890"
+          hint="Bebas format: +62, 0, atau 8 di depan — otomatis dirapikan"
           error={phoneError ?? undefined}
           value={phone}
           onChange={(event) => handlePhoneChange(event.target.value)}
-          inputMode="numeric"
+          inputMode="tel"
           autoComplete="tel"
           spellCheck={false}
-          maxLength={15}
+          maxLength={24}
           required
         />
 
