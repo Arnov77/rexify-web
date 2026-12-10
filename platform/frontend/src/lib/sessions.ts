@@ -25,13 +25,22 @@ export function listSessions(): Promise<Session[]> {
 }
 
 export interface DashboardStats {
-  sessionsTotal: number;
-  sessionsActive: number;
-  userGroups: number;
+  botsActive: number;   // bot user yang sedang berjalan (kuota)
+  quota: number;        // kuota paket user saat ini
+}
+
+export interface GlobalStats {
+  botsTotal: number;    // semua bot yang pernah dibuat (seluruh platform)
+  botsActive: number;   // bot online saat ini (seluruh platform)
+  userGroups: number;   // total user+grup semua instance
 }
 
 export function fetchDashboardStats(): Promise<DashboardStats> {
   return apiRequest<DashboardStats>('/dashboard-stats');
+}
+
+export function fetchGlobalStats(): Promise<GlobalStats> {
+  return apiRequest<GlobalStats>('/dashboard-stats/global');
 }
 
 export function createSession(input: CreateSessionInput): Promise<Session> {

@@ -20,9 +20,11 @@ import {
   getCommandCatalog,
   getConfig,
   fetchDashboardStats,
+  fetchGlobalStats,
   listSessions,
   restartSession,
 } from '../lib/sessions';
+import type { DashboardStats, GlobalStats } from '../lib/sessions';
 
 import type { Session } from '../lib/types';
 import '../styles/dashboard.css';
@@ -66,7 +68,8 @@ export default function Dashboard() {
   // Bot yang panel log-nya terbuka (satu panel sekaligus, menempel di kartunya).
   const [logSessionId, setLogSessionId] = useState<string | null>(() => readStoredConsole());
   const [restartingId, setRestartingId] = useState<string | null>(null);
-  const [stats, setStats] = useState<{ sessionsTotal: number; sessionsActive: number; userGroups: number } | null>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [globalStats, setGlobalStats] = useState<GlobalStats | null>(null);
 
   function formatExpiry(iso: string | null | undefined): string {
     if (!iso) return '—'
@@ -98,8 +101,12 @@ export default function Dashboard() {
       );
       setCommandCounts(Object.fromEntries(counts));
 
-      const dashStats = await fetchDashboardStats().catch(() => null);
+      const [dashStats, gStats] = await Promise.all([
+        fetchDashboardStats().catch(() => null),
+        fetchGlobalStats().catch(() => null),
+      ]);
       if (dashStats) setStats(dashStats);
+      if (gStats) setGlobalStats(gStats);
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : 'Gagal memuat bot');
     } finally {
@@ -256,20 +263,22 @@ export default function Dashboard() {
       {/* Ringkasan atas: server online, statistik user/grup, paket & masa aktif */}
       <div className="stat-cards">
         <div className="stat-card">
-          <span className="stat-card__label">Server</span>
+          <span className="stat-card__label">Bot Online</span>
           <span className="stat-card__value">
-            {stats ? `${stats.sessionsActive}/${stats.sessionsTotal}` : '—'} Online
+            {globalStats ? `${globalStats.botsActive}/${globalStats.botsTotal}` : '—'} Online
           </span>
-          <span className="stat-card__badge">{stats?.sessionsTotal ?? 0} bot</span>
+          <span className="stat-card__badge">bot aktif platform</span>
         </div>
         <div className="stat-card">
           <span className="stat-card__label">Statistik</span>
-          <span className="stat-card__value">{stats ? stats.userGroups.toLocaleString('id-ID') : '—'}</span>
-          <span className="stat-card__badge">User/Grup</span>
+          <span className="stat-card__value">{globalStats ? globalStats.userGroups.toLocaleString('id-ID') : '—'}</span>
+          <span className="stat-card__badge">User/Grup (global)</span>
         </div>
         <div className="stat-card">
-          <span className="stat-card__label">Paket</span>
-          <span className="stat-card__value">{user?.plan === 'free' ? 'Trial Member' : user?.plan ?? '—'}</span>
+          <span className="stat-card__label">Bot kamu</span>
+          <span className="stat-card__value">
+            {stats ? `${stats.botsActive}/${stats.quota}` : '—'} aktif
+          </span>
           <Link to="/billing" className="stat-card__link">Lihat paket &amp; harga</Link>
         </div>
         <div className="stat-card">

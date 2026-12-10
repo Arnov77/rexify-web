@@ -1,9 +1,11 @@
-import { existsSync, readFileSync } from 'fs'
+import { existsSync, readFileSync, readdirSync } from 'fs'
 import type { FastifyInstance } from 'fastify';
 import { invalidateCache, createDefaultConfig } from '../config/bot-config';
 import { applyConfigToBot } from '../config/generator';
+import { sessionQuotaFor } from '../config/plans';
 import type { ConnectMode, SessionRow } from '../types/session';
 import { deployActiveForUser } from '../customplugins/deploy';
+import { pool } from '../db';
 import {
   destroySession,
   getSessionRuntime,
@@ -16,6 +18,7 @@ import {
 } from './pm2-manager';
 import {
   clearConnectedPhone,
+  countRunningSessions,
   createSession,
   deleteSession,
   getSession,
@@ -161,6 +164,18 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
         .send({ error: 'INVALID_CONNECT_MODE', message: "Cara menghubungkan tidak valid. Pilih kode QR atau kode pairing" });
     }
 
+    // Kuota bot dihitung dari yang SEDANG BERJALAN (connecting/qr_pending/active),
+    // bukan dari total bot yang pernah dibuat. Jadi free bisa buat 1 bot aktif,
+    // pro 2, dst — bot yang sudah dibuat tapi tidak connect tidak memakan kuota.
+    const plan = (request.user.plan ?? 'free')
+    const running = await countRunningSessions(request.user.id)
+    if (running >= sessionQuotaFor(plan)) {
+      return reply.code(403).send({
+        error: 'SESSION_QUOTA_EXCEEDED',
+        message: `Paket ${plan} maksimal ${sessionQuotaFor(plan)} bot aktif. Hentikan bot lain dulu atau upgrade paket.`,
+      })
+    }
+
     const session = await createSession(request.user.id, parsedLabel.label, phoneNumber, connectMode);
     await createDefaultConfig(session.id, parsedLabel.label ?? undefined);
     // Plugin AI: pasang plugin custom aktif user ke instance baru (non-blocking).
@@ -175,21 +190,42 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     return { sessions: await reconcileStatus(sessions) };
   });
 
-  // Ringkasan untuk card dashboard: jumlah bot aktif + statistik user/grup
-  // gabungan dari db.json tiap instance bot milik user.
-  app.get('/api/dashboard-stats', async (request) => {
-    const sessions = await listSessions(request.user.id);
-    const active = sessions.filter((s) => s.status === 'active').length;
+  // Statistik GLOBAL seluruh platform (semua user): total bot online +
+  // total user/grup yang pernah tercatat semua instance. Dipakai kartu
+  // "Server" & "Statistik" di dashboard supaya bukan milik satu user saja.
+  app.get('/api/dashboard-stats/global', async () => {
+    const { rows } = await pool.query<{ total: string; active: string }>(
+      `SELECT count(*)::text AS total,
+              count(*) FILTER (WHERE status IN ('connecting', 'qr_pending', 'active'))::text AS active
+       FROM sessions`,
+    );
     let userGroups = 0
-    for (const s of sessions) {
-      try {
-        const file = `/root/rexify-bot/instances/${s.id}/data/db.json`
-        if (!existsSync(file)) continue
-        const db = JSON.parse(readFileSync(file, 'utf8'))
-        userGroups += Object.keys(db.users ?? {}).length + Object.keys(db.chats ?? {}).length
-      } catch { /* instance belum punya db, lewati */ }
+    try {
+      const dirs = readdirSync('/root/rexify-bot/instances').filter((d) => d !== '.' && d !== '..')
+      for (const dir of dirs) {
+        try {
+          const file = `/root/rexify-bot/instances/${dir}/data/db.json`
+          if (!existsSync(file)) continue
+          const db = JSON.parse(readFileSync(file, 'utf8'))
+          userGroups += Object.keys(db.users ?? {}).length + Object.keys(db.chats ?? {}).length
+        } catch { /* instance rusak, lewati */ }
+      }
+    } catch { /* folder instances tidak ada */ }
+    return {
+      botsTotal: Number(rows[0]?.total ?? 0),
+      botsActive: Number(rows[0]?.active ?? 0),
+      userGroups,
     }
-    return { sessionsTotal: sessions.length, sessionsActive: active, userGroups }
+  })
+
+  // Ringkasan milik user untuk kartu "Paket"/"Masa aktif" tetap dari /api/me,
+  // tapi jumlah bot aktif dihitung dari yang SEDANG BERJALAN (bukan total dibuat).
+  app.get('/api/dashboard-stats', async (request) => {
+    // Kuota & kartu "Bot" menghitung yang SEDANG BERJALAN saja (connecting /
+    // qr_pending / active) — sama dengan logika createSession. Bot yang dibuat
+    // tapi tidak connect tidak dihitung.
+    const running = await countRunningSessions(request.user.id)
+    return { botsActive: running, quota: sessionQuotaFor(request.user.plan ?? 'free') }
   })
 
   app.get('/api/sessions/:sessionId', async (request, reply) => {
