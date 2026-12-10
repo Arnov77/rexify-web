@@ -1023,36 +1023,55 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Fitur otomatis</legend>
-                    <div className="settings-grid">
-                      <label className="pkg-toggle">
+                    <legend className="settings-group__title">Auto</legend>
+
+                    <div className="auto-switch-row">
+                      <div className="auto-switch-row__text">
+                        <span className="auto-switch-row__label">Auto read</span>
+                        <span className="auto-switch-row__hint">Baca chat masuk</span>
+                      </div>
+                      <label className="auto-switch">
                         <input
                           type="checkbox"
+                          role="switch"
                           checked={settings.autoread === true}
                           onChange={(event) => updateSetting('autoread', event.target.checked)}
-                        />{' '}
-                        Auto read chat
-                      </label>
-                      <label className="pkg-toggle">
-                        <input
-                          type="checkbox"
-                          checked={settings.autostatus_view === true}
-                          onChange={(event) => updateSetting('autostatus_view', event.target.checked)}
-                        />{' '}
-                        Auto lihat status
-                      </label>
-                      <label className="pkg-toggle">
-                        <input
-                          type="checkbox"
-                          checked={settings.autostatus_like === true}
-                          onChange={(event) => updateSetting('autostatus_like', event.target.checked)}
-                        />{' '}
-                        Auto like status 💚
+                        />
+                        <span className="auto-switch__track" aria-hidden="true" />
                       </label>
                     </div>
-                    <p className="caption">
-                      Auto like mengirim reaksi 💚 ke setiap status baru yang masuk.
-                    </p>
+
+                    <div className="auto-switch-row">
+                      <div className="auto-switch-row__text">
+                        <span className="auto-switch-row__label">Auto lihat status</span>
+                        <span className="auto-switch-row__hint">Lihat status WA yang masuk</span>
+                      </div>
+                      <label className="auto-switch">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={settings.autostatus_view === true}
+                          onChange={(event) => updateSetting('autostatus_view', event.target.checked)}
+                        />
+                        <span className="auto-switch__track" aria-hidden="true" />
+                      </label>
+                    </div>
+
+                    <div className="auto-switch-row">
+                      <div className="auto-switch-row__text">
+                        <span className="auto-switch-row__label">Auto like status</span>
+                        <span className="auto-switch-row__hint">React 💚 ke setiap status</span>
+                      </div>
+                      <label className="auto-switch">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={settings.autostatus_like === true}
+                          onChange={(event) => updateSetting('autostatus_like', event.target.checked)}
+                        />
+                        <span className="auto-switch__track" aria-hidden="true" />
+                      </label>
+                    </div>
                   </fieldset>
 
                   <fieldset className="settings-group">
