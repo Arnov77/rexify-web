@@ -260,7 +260,19 @@ export default function Dashboard() {
       sessions={sidebarSessions}
       onLogout={logout}
     >
-      {/* Ringkasan atas: server online, statistik user/grup, paket & masa aktif */}
+      {/* Ringkasan atas: server online, statistik user/grup, paket & masa aktif.
+          Saat loading, tampilkan skeleton dengan bentuk kartu yang sama. */}
+      {loading ? (
+        <div className="stat-cards" role="status" aria-label="Memuat ringkasan">
+          {[0, 1, 2, 3].map((i) => (
+            <div className="stat-card" key={i} aria-hidden="true">
+              <span className="skel skel--sm" />
+              <span className="skel skel--lg" />
+              <span className="skel skel--badge" />
+            </div>
+          ))}
+        </div>
+      ) : (
       <div className="stat-cards">
         <div className="stat-card">
           <span className="stat-card__label">Bot Online</span>
@@ -289,6 +301,7 @@ export default function Dashboard() {
           <span className="stat-card__badge">{user?.plan === 'free' ? 'Trial Member' : 'Pro'}</span>
         </div>
       </div>
+      )}
 
       {sessions.length > 0 && (
         <div className="dashboard-toolbar">
@@ -318,16 +331,7 @@ export default function Dashboard() {
       )}
 
       {loading ? (
-        <div className="dash-skeleton" role="status" aria-label="Memuat data">
-          <div className="stat-cards">
-            {[0, 1, 2, 3].map((i) => (
-              <div className="stat-card" key={i} aria-hidden="true">
-                <span className="skel skel--sm" />
-                <span className="skel skel--lg" />
-                <span className="skel skel--badge" />
-              </div>
-            ))}
-          </div>
+        <div className="dash-skeleton" role="status" aria-label="Memuat bot">
           <div className="session-grid">
             {[0, 1].map((i) => (
               <div className="session-card" key={i} aria-hidden="true">
