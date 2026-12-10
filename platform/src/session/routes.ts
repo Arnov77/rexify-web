@@ -199,6 +199,18 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
               count(*) FILTER (WHERE status IN ('connecting', 'qr_pending', 'active'))::text AS active
        FROM sessions`,
     );
+
+    // Angka aktif diambil dari PM2 langsung (sama seperti /api/admin/summary)
+    // supaya kartu user & admin selalu sinkron; kolom status DB bisa basi.
+    let pm2Active: number | null = null
+    try {
+      const { execSync } = await import('node:child_process')
+      const list = JSON.parse(execSync('pm2 jlist', { maxBuffer: 16 * 1024 * 1024 }).toString()) as
+        Array<{ name: string; pm2_env: { status: string } }>
+      pm2Active = list.filter(
+        (p) => /^rexify-[0-9a-f-]{36}$/.test(p.name) && p.pm2_env.status === 'online',
+      ).length
+    } catch { /* mode Bot Runner terpisah — pakai angka DB */ }
     let userGroups = 0
     try {
       const dirs = readdirSync('/root/rexify-bot/instances').filter((d) => d !== '.' && d !== '..')
@@ -213,7 +225,7 @@ export default async function sessionRoutes(app: FastifyInstance): Promise<void>
     } catch { /* folder instances tidak ada */ }
     return {
       botsTotal: Number(rows[0]?.total ?? 0),
-      botsActive: Number(rows[0]?.active ?? 0),
+      botsActive: pm2Active ?? Number(rows[0]?.active ?? 0),
       userGroups,
     }
   })
