@@ -565,3 +565,9 @@
     justify-content: center;
   }
 }
+
+/* Pastikan tinggi minimum sentuh (WCAG 2.5.8): semua .btn minimal 44px. */
+.btn {
+  min-height: 44px;
+  padding-block: 10px;
+}
