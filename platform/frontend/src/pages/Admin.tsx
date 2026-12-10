@@ -278,6 +278,30 @@ export default function Admin() {
         </p>
       </section>
 
+      {/* Skeleton stat cards selama summary dimuat — bentuk sama dengan kartu asli
+          supaya layout tidak loncat saat data datang. */}
+      {!summary && (
+        <div
+          className="dash-skeleton"
+          role="status"
+          aria-label="Memuat ringkasan"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            gap: 12,
+            marginBottom: 16,
+          }}
+        >
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="card" style={{ padding: 16 }} aria-hidden="true">
+              <span className="skel skel--sm" />
+              <span className="skel skel--lg" style={{ marginBlock: 6 }} />
+              <span className="skel skel--sm" />
+            </div>
+          ))}
+        </div>
+      )}
+
       {summary && (
         <div
           style={{
@@ -359,7 +383,17 @@ export default function Admin() {
           )}
         </div>
 
-        {loading && <p style={{ color: 'var(--color-text-muted)' }}>Memuat…</p>}
+        {loading && (
+          <div role="status" aria-label="Memuat data">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} style={{ display: 'flex', gap: 12, padding: '10px 0' }} aria-hidden="true">
+                <span className="skel skel--md" style={{ flex: 2 }} />
+                <span className="skel skel--sm" style={{ flex: 1 }} />
+                <span className="skel skel--sm" style={{ flex: 1 }} />
+              </div>
+            ))}
+          </div>
+        )}
 
         {!loading && tab === 'transactions' && (
           <div className="admin-table-wrap">
