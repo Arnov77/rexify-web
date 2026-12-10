@@ -425,3 +425,46 @@
     font-size: var(--text-body-lg, var(--text-body));
   }
 }
+
+/* Skeleton loading dashboard: bentuk kartu & baris yang berkedip lembut.
+   Sementara memuat, layout tidak "loncat" karena placeholder memakai
+   struktur .stat-card / .session-card yang sama. */
+.skel {
+  display: block;
+  border-radius: var(--radius-sm, 8px);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-raised, #26262e) 25%,
+    var(--color-border, #3a3a44) 50%,
+    var(--color-surface-raised, #26262e) 75%
+  );
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skel-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skel--sm { height: 12px; width: 40%; }
+.skel--md { height: 16px; width: 60%; }
+.skel--lg { height: 22px; width: 70%; margin-block: 4px; }
+.skel--badge { height: 18px; width: 60px; border-radius: 999px; }
+.skel--avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.dash-skeleton .session-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; }
+}

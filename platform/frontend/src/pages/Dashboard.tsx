@@ -318,9 +318,28 @@ export default function Dashboard() {
       )}
 
       {loading ? (
-        <p className="caption" role="status">
-          Memuat bot…
-        </p>
+        <div className="dash-skeleton" role="status" aria-label="Memuat data">
+          <div className="stat-cards">
+            {[0, 1, 2, 3].map((i) => (
+              <div className="stat-card" key={i} aria-hidden="true">
+                <span className="skel skel--sm" />
+                <span className="skel skel--lg" />
+                <span className="skel skel--badge" />
+              </div>
+            ))}
+          </div>
+          <div className="session-grid">
+            {[0, 1].map((i) => (
+              <div className="session-card" key={i} aria-hidden="true">
+                <span className="skel skel--avatar" />
+                <div className="session-card__meta">
+                  <span className="skel skel--md" />
+                  <span className="skel skel--sm" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       ) : sessions.length === 0 ? (
         <NoBotUpsell
           plan={user?.plan ?? 'free'}
