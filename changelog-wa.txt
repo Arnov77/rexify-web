@@ -1,0 +1,21 @@
+*UPDATE REXIFY — 14 DES 2026*
+
+*NEW* add mlbb generator (.mlbb)
+> bikin kartu highlight Mobile Legends, isi hero dan KDA aja
+> contoh: .mlbb hero=khufra kda=12/2/8
+> item otomatis 6 slot, KDA & template kosong = acak
+> daftar hero: .mlbb list hero
+
+*NEW* add autotiktok (.autotiktok)
+> untuk mendownload langsung video tiktok tanpa prefix .tt
+
+*FIX* add mute <durasi> [alasan]
+> contoh mute: .mute @Jamal 2d
+> contoh unmute: .unmute @Jamal
+> note: alasan opsional boleh di isi boleh ga
+
+*FIX* sticker & uploader normal lagi
+> .smeme .brat .qc .vclone .img2video
+
+*DALAM PENGERJAAN* 
+> view once (.rvo) masih nunggu update library

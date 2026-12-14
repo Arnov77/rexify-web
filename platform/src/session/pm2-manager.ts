@@ -107,6 +107,25 @@ async function pm2Stop(name: string): Promise<void> {
   });
 }
 
+// pm2.stop hanya mengirim SIGINT: kalau proses bot mengabaikannya (socket WA masih
+// menggantung), status pm2 jadi 'stopping' dan bot seolah tidak mau mati. Ini yang
+// membuat tombol "Hentikan" dan "hapus session" terlihat tidak berefek.
+// Jadi: stop → tunggu → delete kalau masih hidup. Delete memaksa SIGKILL.
+async function forceStopProcess(name: string): Promise<void> {
+  const before = await pm2Describe(name);
+  if (!before) return;
+
+  await pm2Stop(name).catch(() => {});
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 150));
+    const now = await pm2Describe(name);
+    if (!now || now.status === 'stopped') return;
+  }
+
+  console.warn(`[pm2] ${name} tidak berhenti setelah SIGINT, memaksa delete`);
+  await pm2Delete(name).catch(() => {});
+}
+
 interface Pm2Process {
   status: string;
   // Path log asli yang dipakai PM2; null kalau daemon tidak melaporkannya.
@@ -280,10 +299,11 @@ export async function stopSession(sessionId: string): Promise<void> {
 
   const name = pm2Name(sessionId);
   await connectPm2();
+  await forceStopProcess(name);
 
-  if (await pm2Describe(name)) {
-    await pm2Stop(name);
-  }
+  // Bot sudah mati: penanda "terhubung" harus ikut hilang, kalau tidak
+  // reconcileStatus akan menaikkan status DB ke 'active' lagi di request berikutnya.
+  await rm(instanceConnectedPath(sessionId), { force: true }).catch(() => {});
 
   await syncStatus(sessionId, 'disconnected');
 }
@@ -310,10 +330,7 @@ export async function destroySession(sessionId: string): Promise<void> {
 
   const name = pm2Name(sessionId);
   await connectPm2();
-
-  if (await pm2Describe(name)) {
-    await pm2Delete(name);
-  }
+  await forceStopProcess(name);
 
   // Hapus seluruh folder instance, termasuk sessions/ (auth WhatsApp) — bot dihapus total.
   const dir = instanceDir(sessionId);
@@ -393,9 +410,14 @@ export async function getSessionRuntime(sessionId: string): Promise<SessionRunti
 
   await connectPm2();
   const proc = await pm2Describe(pm2Name(sessionId));
+  // connected.txt adalah berkas penanda yang TIDAK dihapus saat bot dihentikan.
+  // Kalau dipakai apa adanya, sesi yang sudah dimatikan tetap dilaporkan
+  // "connected" dan reconcileStatus menaikkannya balik ke 'active' — panel
+  // menampilkan "Aktif" padahal prosesnya mati, dan pairing ulang ditolak.
+  const running = !!proc && proc.status === 'online';
   return {
     status: proc ? proc.status : null,
-    connected: existsSync(instanceConnectedPath(sessionId)),
+    connected: running && existsSync(instanceConnectedPath(sessionId)),
     phone: readPhoneFile(sessionId),
     credentials: existsSync(path.join(instanceSessionsDir(sessionId), 'auth.db')),
   };
