@@ -2,8 +2,8 @@ import { LEGAL_CONTACT_EMAIL } from './legal';
 
 // Kontak resmi untuk tombol bantuan. Isi tanpa spasi, tanpa tanda +, dan tanpa @.
 // Kosong = kanal itu TIDAK dirender, supaya user tidak diarahkan ke nomor/akun yang salah.
-export const SUPPORT_WHATSAPP = ''; // contoh: '6281234567890'
-export const SUPPORT_TELEGRAM = ''; // contoh: 'rexify_support'
+export const SUPPORT_WHATSAPP = '6285854751847';
+export const SUPPORT_TELEGRAM = 'Opak7';
 
 // Saluran WhatsApp resmi (broadcast pengumuman). Format: ID kanal setelah /channel/
 // atau URL lengkap. Kosong = tombol tidak dirender.
