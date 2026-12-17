@@ -105,7 +105,6 @@ export async function generateConfig(sessionId: string): Promise<BotConfigFile> 
       token: cs.git_token ? [cs.git_token] : [''],
     },
     auto_reply: config.autoReply,
-    welcome_msg: config.welcomeMsg,
     // Dibaca core sebagai global.ai; auto-ai.js mengirimnya ke API tiap balasan.
     ai: { ...base.ai, ...config.aiSettings },
     // Dibaca core lewat lib/customization.js: template grup + header/footer/tag menu.

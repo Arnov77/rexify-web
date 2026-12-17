@@ -153,7 +153,6 @@ export default async function configRoutes(app: FastifyInstance): Promise<void> 
 
     const config = await updateConfig(sessionId, {
       autoReply: body.autoReply,
-      welcomeMsg: body.welcomeMsg,
       pluginsEnabled: body.pluginsEnabled,
       commandsDisabled: body.commandsDisabled,
       customSettings: body.customSettings,

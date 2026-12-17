@@ -17,12 +17,6 @@ export interface AiSettings {
   system_prompt: string;
 }
 
-export interface WelcomeMsg {
-  enabled: boolean;
-  message: string;
-  onlyOnce: boolean;
-}
-
 export interface PluginsEnabled {
   autoReply: boolean;
   welcomeMsg: boolean;
@@ -150,7 +144,6 @@ export interface CustomSettings {
 export interface BotConfig {
   sessionId: string;
   autoReply: AutoReplyRule[];
-  welcomeMsg: WelcomeMsg;
   pluginsEnabled: PluginsEnabled;
   commandsDisabled: string[];
   customSettings: CustomSettings;
@@ -162,7 +155,6 @@ export interface BotConfigRow {
   id: string;
   session_id: string;
   auto_reply: AutoReplyRule[] | null;
-  welcome_msg: Partial<WelcomeMsg> | null;
   plugins_enabled: Partial<PluginsEnabled> | null;
   commands_disabled: string[] | null;
   custom_settings: Partial<CustomSettings> | null;
@@ -215,7 +207,6 @@ export interface BotConfigFile {
   autostatus_like: boolean;
   onlygrup: boolean;
   self: boolean;
-  welcome_msg: WelcomeMsg;
   commands_disabled: string[];
   // Dibaca core sebagai global.ai (lihat core/lib/global.js dan plugins/ai/auto-ai.js).
   ai: AiSettings;

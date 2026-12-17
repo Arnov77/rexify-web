@@ -8,7 +8,6 @@ import type {
   MenuCustomization,
   MenuTagStyle,
   PluginsEnabled,
-  WelcomeMsg,
 } from '../types/config';
 
 const MATCH_TYPES: MatchType[] = ['exact', 'contains', 'startswith', 'regex'];
@@ -411,35 +410,6 @@ export function validateCustomization(input: unknown): Customization {
   }
 
   return { group_texts: texts, menu };
-}
-
-export function validateWelcomeMsg(input: unknown): Partial<WelcomeMsg> {
-  if (!isRecord(input)) {
-    throw new ValidationError('Pesan sambutan tidak valid');
-  }
-
-  const patch: Partial<WelcomeMsg> = {};
-
-  if (input.enabled !== undefined) {
-    if (typeof input.enabled !== 'boolean') {
-      throw new ValidationError('Status pesan sambutan harus aktif atau nonaktif');
-    }
-    patch.enabled = input.enabled;
-  }
-  if (input.message !== undefined) {
-    if (typeof input.message !== 'string') {
-      throw new ValidationError('Isi pesan sambutan harus berupa teks');
-    }
-    patch.message = input.message;
-  }
-  if (input.onlyOnce !== undefined) {
-    if (typeof input.onlyOnce !== 'boolean') {
-      throw new ValidationError('Pengaturan kirim sekali harus aktif atau nonaktif');
-    }
-    patch.onlyOnce = input.onlyOnce;
-  }
-
-  return patch;
 }
 
 export function validatePluginsEnabled(input: unknown): Partial<PluginsEnabled> {

@@ -7,7 +7,6 @@ import type {
   BotConfigRow,
   CustomSettings,
   PluginsEnabled,
-  WelcomeMsg,
 } from '../types/config';
 import {
   DEFAULT_AI_SETTINGS,
@@ -15,7 +14,6 @@ import {
   DEFAULT_COMMANDS_DISABLED,
   DEFAULT_CUSTOM_SETTINGS,
   DEFAULT_PLUGINS_ENABLED,
-  DEFAULT_WELCOME_MSG,
   defaultCustomization,
 } from './defaults';
 import {
@@ -25,17 +23,15 @@ import {
   validateCommandsDisabled,
   validateCustomSettings,
   validatePluginsEnabled,
-  validateWelcomeMsg,
 } from './validator';
 
 const COLUMNS =
-  'id, session_id, auto_reply, welcome_msg, plugins_enabled, commands_disabled, custom_settings, ai_settings, updated_at';
+  'id, session_id, auto_reply, plugins_enabled, commands_disabled, custom_settings, ai_settings, updated_at';
 
 const cache = new Map<string, BotConfig>();
 
 export interface ConfigPatch {
   autoReply?: unknown;
-  welcomeMsg?: unknown;
   pluginsEnabled?: unknown;
   commandsDisabled?: unknown;
   customSettings?: unknown;
@@ -48,7 +44,6 @@ function mapRow(row: BotConfigRow): BotConfig {
   return {
     sessionId: row.session_id,
     autoReply: row.auto_reply ?? DEFAULT_AUTO_REPLY,
-    welcomeMsg: { ...DEFAULT_WELCOME_MSG, ...(row.welcome_msg ?? {}) },
     pluginsEnabled: { ...DEFAULT_PLUGINS_ENABLED, ...(row.plugins_enabled ?? {}) },
     commandsDisabled: [...(row.commands_disabled ?? DEFAULT_COMMANDS_DISABLED)],
     customSettings: {
@@ -100,7 +95,6 @@ export function defaultConfigFor(sessionId: string): BotConfig {
   return {
     sessionId,
     autoReply: [],
-    welcomeMsg: { ...DEFAULT_WELCOME_MSG },
     pluginsEnabled: { ...DEFAULT_PLUGINS_ENABLED },
     commandsDisabled: [...DEFAULT_COMMANDS_DISABLED],
     customSettings: { ...DEFAULT_CUSTOM_SETTINGS },
@@ -119,14 +113,13 @@ export async function createDefaultConfig(
     : { ...DEFAULT_CUSTOM_SETTINGS };
 
   const { rows } = await pool.query<BotConfigRow>(
-    `INSERT INTO bot_configs (session_id, auto_reply, welcome_msg, plugins_enabled, commands_disabled, custom_settings)
-     VALUES ($1::uuid, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb)
+    `INSERT INTO bot_configs (session_id, auto_reply, plugins_enabled, commands_disabled, custom_settings)
+     VALUES ($1::uuid, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb)
      ON CONFLICT (session_id) DO NOTHING
      RETURNING ${COLUMNS}`,
     [
       sessionId,
       JSON.stringify(DEFAULT_AUTO_REPLY),
-      JSON.stringify(DEFAULT_WELCOME_MSG),
       JSON.stringify(DEFAULT_PLUGINS_ENABLED),
       JSON.stringify(DEFAULT_COMMANDS_DISABLED),
       JSON.stringify(customSettings),
@@ -153,11 +146,6 @@ export async function updateConfig(sessionId: string, patch: ConfigPatch): Promi
           id: rule.id || randomUUID(),
         }));
 
-  const welcomeMsg: WelcomeMsg =
-    patch.welcomeMsg === undefined
-      ? current.welcomeMsg
-      : { ...current.welcomeMsg, ...validateWelcomeMsg(patch.welcomeMsg) };
-
   const pluginsEnabled: PluginsEnabled =
     patch.pluginsEnabled === undefined
       ? current.pluginsEnabled
@@ -181,18 +169,16 @@ export async function updateConfig(sessionId: string, patch: ConfigPatch): Promi
   const { rows } = await pool.query<BotConfigRow>(
     `UPDATE bot_configs
      SET auto_reply = $2::jsonb,
-         welcome_msg = $3::jsonb,
-         plugins_enabled = $4::jsonb,
-         commands_disabled = $5::jsonb,
-         custom_settings = $6::jsonb,
-         ai_settings = $7::jsonb,
+         plugins_enabled = $3::jsonb,
+         commands_disabled = $4::jsonb,
+         custom_settings = $5::jsonb,
+         ai_settings = $6::jsonb,
          updated_at = now()
      WHERE session_id = $1::uuid
      RETURNING ${COLUMNS}`,
     [
       sessionId,
       JSON.stringify(autoReply),
-      JSON.stringify(welcomeMsg),
       JSON.stringify(pluginsEnabled),
       JSON.stringify(commandsDisabled),
       JSON.stringify(customSettings),

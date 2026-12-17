@@ -84,12 +84,6 @@ export interface AiSettings {
   system_prompt: string;
 }
 
-export interface WelcomeMsg {
-  enabled: boolean;
-  message: string;
-  onlyOnce: boolean;
-}
-
 export interface PluginsEnabled {
   autoReply: boolean;
   welcomeMsg: boolean;
@@ -257,7 +251,6 @@ export interface CustomSettings {
 export interface BotConfig {
   sessionId: string;
   autoReply: AutoReplyRule[];
-  welcomeMsg: WelcomeMsg;
   pluginsEnabled: PluginsEnabled;
   commandsDisabled: string[];
   customSettings: CustomSettings;
