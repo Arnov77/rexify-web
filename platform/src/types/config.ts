@@ -136,8 +136,9 @@ export interface CustomSettings {
   token_jerexd: string;
   git_name: string;
   git_token: string;
-  // Kunci API orkestrator render (render.rexapi.my.id). Dipakai core sebagai
-  // global.amApiKey untuk plugin .render.
+  // Kunci API orkestrator render (render.rexapi.my.id). SENGAJA tidak
+  // ditampilkan di dashboard: sudah di-inject otomatis dari AM_API_KEY di .env
+  // platform. Field ini hanya untuk menimpa per bot bila suatu saat perlu.
   am_api_key: string;
 
   // Template grup & tampilan menu (lihat Customization di atas)
