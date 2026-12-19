@@ -84,6 +84,9 @@ const CATEGORY_MIN_PLAN: Record<string, PlanName> = {
 
 // File → plan minimum: fitur premium di dalam kategori gratis (jerexd & lainnya).
 export const FILE_MIN_PLAN: Record<string, PlanName> = {
+  // Render preset Alight Motion lewat worker GPU sewaan: setiap job memakai
+  // saldo BTC Clore, jadi tidak boleh terbuka untuk free/trial.
+  'plugins/tools/render.js': 'pro',
   'plugins/ai/img2video.js': 'pro',
   'plugins/ai/suno.js': 'pro',
   'plugins/ai/vclone.js': 'pro',

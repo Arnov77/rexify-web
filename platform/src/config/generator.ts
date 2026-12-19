@@ -104,6 +104,10 @@ export async function generateConfig(sessionId: string): Promise<BotConfigFile> 
       name: cs.git_name ? [cs.git_name] : [''],
       token: cs.git_token ? [cs.git_token] : [''],
     },
+    // Kunci API orkestrator render. Ditulis dari sini supaya ikut tersimpan
+    // walau config.json ditulis ulang setiap sync; core membacanya sebagai
+    // global.amApiKey (lib/global.js melakukan Object.assign(global, set)).
+    amApiKey: cs.am_api_key || process.env.AM_API_KEY || '',
     auto_reply: config.autoReply,
     // Dibaca core sebagai global.ai; auto-ai.js mengirimnya ke API tiap balasan.
     ai: { ...base.ai, ...config.aiSettings },

@@ -106,6 +106,7 @@ export const DEFAULT_CUSTOM_SETTINGS: CustomSettings = {
   token_jerexd: '',
   git_name: '',
   git_token: '',
+  am_api_key: '',
 
   // Template grup & tampilan menu (dikosongkan = default core)
   customization: defaultCustomization(),
@@ -157,6 +158,8 @@ export function defaultBotConfig(): BotConfigFile {
       info: '',
     },
     git: { name: [''], token: [''] },
+    // Kunci API orkestrator render; kosong berarti fitur .render mati.
+    amApiKey: '',
     apikey: {
       rex: 'https://rexapi.my.id',
       jerexd: 'https://api.jerexd.my.id',

@@ -136,6 +136,9 @@ export interface CustomSettings {
   token_jerexd: string;
   git_name: string;
   git_token: string;
+  // Kunci API orkestrator render (render.rexapi.my.id). Dipakai core sebagai
+  // global.amApiKey untuk plugin .render.
+  am_api_key: string;
 
   // Template grup & tampilan menu (lihat Customization di atas)
   customization: Customization;
@@ -199,6 +202,8 @@ export interface BotConfigFile {
   // Fitur sewa bot per grup. Default mati dan tanpa paket.
   sewa: { enabled: boolean; packages: SewaPackage[]; info: string };
   git: { name: string[]; token: string[] };
+  // Kunci API orkestrator render; dibaca core sebagai global.amApiKey.
+  amApiKey: string;
   apikey: { rex: string; jerexd: string };
   token: { rex: string; jerexd: string };
   auto_reply: AutoReplyRule[];

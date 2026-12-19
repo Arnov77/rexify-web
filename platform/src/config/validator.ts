@@ -62,6 +62,7 @@ const OPTIONAL_TEXT_FIELDS = [
   'token_jerexd',
   'git_name',
   'git_token',
+  'am_api_key',
 ] as const;
 
 const STRING_ARRAY_FIELDS = [
