@@ -15,11 +15,8 @@ interface CommandListProps {
   catalog: CommandCatalog | null;
   loading: boolean;
   disabled: string[];
-  // Plan user untuk caption gating; kategori di luar plan terkunci di katalog.
   plan: string | null;
-  // File plugin yang togglenya sedang disimpan (optimistic lock per baris).
   savingFile: string | null;
-  // Preset yang sedang diterapkan; semua tombol preset dikunci selama proses.
   presetBusy: string | null;
   refreshing: boolean;
   onToggle: (entry: CommandEntry, enabled: boolean) => void;
@@ -39,12 +36,6 @@ const catalogDateFormat = new Intl.DateTimeFormat('id-ID', {
 function formatGeneratedAt(value: string): string {
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? 'belum pernah' : catalogDateFormat.format(new Date(parsed));
-}
-
-function commandLabel(entry: CommandEntry): string {
-  if (entry.commands.length === 0) return '(event)';
-  const head = entry.commands.slice(0, 3).join(' / ');
-  return entry.commands.length > 3 ? `${head} +${entry.commands.length - 3}` : head;
 }
 
 function matchesQuery(entry: CommandEntry, query: string): boolean {
@@ -73,7 +64,6 @@ export default function CommandList({
   onRefresh,
 }: CommandListProps) {
   const searchId = useId();
-  // Search/kategori/halaman hidup di URL: refresh + share link tidak menghilangkan state.
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') ?? '';
   const category = searchParams.get('cat') ?? 'all';
@@ -104,7 +94,6 @@ export default function CommandList({
 
   function setQuery(value: string): void {
     setPageParam(1);
-    // Jangan trim saat mengetik: user masih menulis spasi antar kata.
     updateParams({ q: value, page: 1 });
   }
 
@@ -127,7 +116,6 @@ export default function CommandList({
     return byCategory.filter((entry) => matchesQuery(entry, query.trim()));
   }, [catalog, category, query]);
 
-  // Filter berubah → kembali ke halaman pertama, bukan halaman kosong.
   useEffect(() => {
     setPage(1);
   }, [query, category]);
@@ -136,7 +124,6 @@ export default function CommandList({
   const safePage = Math.min(page, totalPages);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  // Bulk hanya berlaku untuk baris yang terlihat di halaman ini dan boleh dipakai plan.
   const runnable = visible.filter((entry) => !entry.locked && entry.available);
   const allEnabledOnPage =
     runnable.length > 0 && runnable.every((entry) => !disabledSet.has(entry.file));
@@ -159,8 +146,6 @@ export default function CommandList({
   const runnableTotal = (catalog?.commands ?? []).filter((entry) => entry.commands.length > 0).length;
   const gatedTotal = Math.max(0, runnableTotal - availableTotal);
 
-  // Kategori yang seluruh command-nya terkunci plan: ditandai gembok di chip,
-  // supaya user free tidak buang waktu klik kategori yang isinya kosong.
   const lockedCategories = useMemo(() => {
     const locked = new Set<string>();
     const catalogCommands = catalog?.commands ?? [];
@@ -195,6 +180,40 @@ export default function CommandList({
 
   return (
     <div className="command-list">
+      {(catalog.presets ?? []).length > 0 && (
+        <div className="card command-presets-card">
+          <div className="command-presets-card__head">
+            <div>
+              <p className="command-presets-card__title">Preset cepat</p>
+              <p className="caption">
+                {activeTotal}/{runnableTotal} command aktif · Katalog {formatGeneratedAt(catalog.generatedAt)}
+              </p>
+            </div>
+            {catalog.canRefresh && (
+              <Button variant="ghost" size="sm" loading={refreshing} onClick={onRefresh}>
+                Muat ulang katalog
+              </Button>
+            )}
+          </div>
+          <div className="command-presets-grid" role="group" aria-label="Preset command">
+            {(catalog.presets ?? []).map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className="command-preset-card"
+                disabled={presetBusy !== null}
+                onClick={() => onApplyPreset(preset)}
+              >
+                <span className="command-preset-card__label">
+                  {presetBusy === preset.id ? 'Menerapkan…' : preset.label}
+                </span>
+                <span className="command-preset-card__desc">{preset.description}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="command-toolbar">
         <div className="command-toolbar__search">
           <label className="sr-only" htmlFor={searchId}>
@@ -210,24 +229,15 @@ export default function CommandList({
           />
         </div>
         <p className="command-toolbar__count caption">
-          {activeTotal}/{runnableTotal} command aktif
+          {filtered.length} ditemukan
         </p>
       </div>
 
-      <div className="command-meta">
+      {!catalog.canRefresh && (catalog.presets ?? []).length === 0 && (
         <p className="caption">
-          Katalog {formatGeneratedAt(catalog.generatedAt)} · {catalog.total} command
+          Katalog {formatGeneratedAt(catalog.generatedAt)} · {catalog.total} command. Diperbarui oleh admin.
         </p>
-        {catalog.canRefresh ? (
-          <Button variant="ghost" size="sm" loading={refreshing} onClick={onRefresh}>
-            Muat ulang katalog
-          </Button>
-        ) : (
-          <p className="caption">
-            Katalog diperbarui oleh admin. Hubungi admin jika ada command baru yang belum muncul.
-          </p>
-        )}
-      </div>
+      )}
 
       {gatedTotal > 0 && (
         <p className="caption command-plan-note">
@@ -235,25 +245,6 @@ export default function CommandList({
           {runnableTotal} command.{' '}
           <Link to="/billing">Upgrade</Link> untuk membuka {gatedTotal} command lainnya.
         </p>
-      )}
-
-      {(catalog.presets ?? []).length > 0 && (
-        <div className="command-presets" role="group" aria-label="Preset command">
-          <span className="caption">Preset:</span>
-          {(catalog.presets ?? []).map((preset) => (
-            <Button
-              key={preset.id}
-              variant="ghost"
-              size="sm"
-              title={preset.description}
-              loading={presetBusy === preset.id}
-              disabled={presetBusy !== null}
-              onClick={() => onApplyPreset(preset)}
-            >
-              {preset.label}
-            </Button>
-          ))}
-        </div>
       )}
 
       <div className="command-filters" role="group" aria-label="Filter kategori">
@@ -289,7 +280,9 @@ export default function CommandList({
       </div>
 
       <div className="command-bulk">
-        <p className="caption">{filtered.length} command ditemukan</p>
+        <p className="caption">
+          Halaman {safePage} dari {totalPages}
+        </p>
         <Button
           variant="ghost"
           size="sm"
@@ -300,42 +293,66 @@ export default function CommandList({
         </Button>
       </div>
 
-      <div className="card plugin-list">
-        {visible.length === 0 && <p className="command-empty caption">Tidak ada command yang cocok.</p>}
-        {visible.map((entry) => {
-          const enabled = !disabledSet.has(entry.file);
-          return (
-            <div className="plugin-row" key={entry.file}>
-              <div className="plugin-row__text">
-                <p className="plugin-row__label mono">{commandLabel(entry)}</p>
-                <p className="plugin-row__desc">
-                  <span
-                    className={entry.available ? 'command-tag' : 'command-tag command-tag--locked'}
-                  >
-                    {entry.category}
-                  </span>{' '}
-                  {entry.file}
-                  {entry.locked && ' · khusus pemilik'}
-                  {!entry.available && ' · perlu paket lebih tinggi'}
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={enabled}
-                aria-label={`${entry.commands[0] ?? entry.file} ${enabled ? 'aktif' : 'mati'}`}
-                className={enabled ? 'toggle toggle--on' : 'toggle'}
-                disabled={
-                  entry.locked || !entry.available || savingFile === entry.file || presetBusy !== null
-                }
-                onClick={() => onToggle(entry, !enabled)}
+      {visible.length === 0 ? (
+        <div className="card">
+          <p className="command-empty caption">Tidak ada command yang cocok.</p>
+        </div>
+      ) : (
+        <div className="command-cards-grid">
+          {visible.map((entry) => {
+            const enabled = !disabledSet.has(entry.file);
+            return (
+              <div
+                className={enabled ? 'command-card' : 'command-card command-card--off'}
+                key={entry.file}
               >
-                <span className="sr-only">{commandLabel(entry)}</span>
-              </button>
-            </div>
-          );
-        })}
-      </div>
+                <div className="command-card__content">
+                  <div className="command-card__pills">
+                    {entry.commands.length === 0 ? (
+                      <span className="command-pill mono">(event)</span>
+                    ) : (
+                      entry.commands.slice(0, 3).map((cmd) => (
+                        <span className="command-pill mono" key={cmd}>
+                          .{cmd}
+                        </span>
+                      ))
+                    )}
+                    {entry.commands.length > 3 && (
+                      <span className="command-pill command-pill--more">
+                        +{entry.commands.length - 3}
+                      </span>
+                    )}
+                  </div>
+                  <p className="command-card__meta">
+                    <span
+                      className={entry.available ? 'command-tag' : 'command-tag command-tag--locked'}
+                    >
+                      {entry.category}
+                    </span>
+                    {entry.locked && <span className="command-card__lock">🔒 Inti</span>}
+                    {!entry.available && <span className="command-card__lock">Upgrade</span>}
+                  </p>
+                  <p className="command-card__file mono">{entry.file}</p>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={enabled}
+                  aria-label={`${entry.commands[0] ?? entry.file} ${enabled ? 'aktif' : 'mati'}`}
+                  className={enabled ? 'toggle toggle--on' : 'toggle'}
+                  disabled={
+                    entry.locked || !entry.available || savingFile === entry.file || presetBusy !== null
+                  }
+                  onClick={() => onToggle(entry, !enabled)}
+                >
+                  <span className="sr-only">{entry.commands[0] ?? entry.file}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {totalPages > 1 && (
         <div className="command-pagination">

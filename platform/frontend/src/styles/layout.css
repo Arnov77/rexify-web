@@ -477,7 +477,9 @@
     grid-auto-columns: 1fr;
     height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
-    background: var(--color-surface);
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--color-border);
   }
 
@@ -525,4 +527,20 @@
 
 .nav-item__badge + .nav-item__lock {
   margin-left: var(--space-xs);
+}
+
+.bottom-nav__item--active {
+  position: relative;
+}
+
+.bottom-nav__item--active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--color-primary);
 }

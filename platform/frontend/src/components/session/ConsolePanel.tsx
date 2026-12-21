@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { IconClose } from '../icons';
 import { getToken } from '../../lib/api';
 import { parseAnsi, sliceSpans, stripAnsi, type AnsiSpan } from '../../lib/ansi';
 
 const MAX_LINES = 500;
 const TRIM_COUNT = 100;
-// Ambang lebih longgar (36px) supaya touch scroll di mobile tidak gampang memutus sticky bottom.
+// Ambang longgar (36px) agar touch scroll di mobile tidak gampang memutus sticky-bottom.
 const BOTTOM_THRESHOLD_PX = 36;
 
 interface ConsolePanelProps {
@@ -13,9 +13,12 @@ interface ConsolePanelProps {
   onClose: () => void;
 }
 
+type LogLevel = 'ALL' | 'INFO' | 'OK' | 'GRUP' | 'ERROR';
+
 interface LogEntry {
   key: number;
   isError: boolean;
+  level: Exclude<LogLevel, 'ALL'>;
   time: string | null;
   spans: AnsiSpan[];
   plainText: string;
@@ -28,14 +31,33 @@ const sessionCache = new Map<string, LogEntry[]>();
 const TIME_RE =
   /^(?:\[ERR\]\s*)?(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?|\d{2}:\d{2}:\d{2})\s*[:\-|]?\s*/;
 
+const FILTER_OPTIONS: { key: LogLevel; label: string }[] = [
+  { key: 'ALL', label: 'Semua' },
+  { key: 'INFO', label: 'INFO' },
+  { key: 'OK', label: 'OK' },
+  { key: 'GRUP', label: 'GRUP' },
+  { key: 'ERROR', label: 'ERROR' },
+];
+
+function detectLevel(plain: string, isError: boolean): Exclude<LogLevel, 'ALL'> {
+  if (isError) return 'ERROR';
+  const upper = plain.toUpperCase();
+  if (upper.includes(' ERROR ') || upper.includes('[ERROR]') || upper.includes('FAIL')) return 'ERROR';
+  if (upper.includes('GRUP') || upper.includes('GROUP')) return 'GRUP';
+  if (upper.includes(' OK ') || upper.includes('[OK]') || upper.includes('TERHUBUNG')) return 'OK';
+  return 'INFO';
+}
+
 function buildEntry(key: number, line: string): LogEntry {
   const plain = stripAnsi(line);
   const match = TIME_RE.exec(plain);
   const offset = match ? match[0].length : 0;
+  const isError = plain.trimStart().startsWith('[ERR]');
 
   return {
     key,
-    isError: plain.trimStart().startsWith('[ERR]'),
+    isError,
+    level: detectLevel(plain, isError),
     time: match?.[1] ?? null,
     spans: sliceSpans(parseAnsi(line), offset),
     plainText: plain,
@@ -45,13 +67,15 @@ function buildEntry(key: number, line: string): LogEntry {
 export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) {
   const [entries, setEntries] = useState<LogEntry[]>(() => sessionCache.get(sessionId) ?? []);
   const [status, setStatus] = useState<ConnectionState>('connecting');
+  const [levelFilter, setLevelFilter] = useState<LogLevel>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
   const [unseenCount, setUnseenCount] = useState(0);
   const [copied, setCopied] = useState(false);
 
   const historyUsed = useRef(sessionCache.has(sessionId));
   const bodyRef = useRef<HTMLDivElement>(null);
   const nextKey = useRef(1);
-  // Diisi false saat user scroll ke atas: JANGAN paksa scroll ke atas atau ke bawah saat dia membaca.
+  // false ketika user scroll ke atas membaca log lama: posisi scroll JANGAN dipaksa lompat.
   const stickToBottom = useRef(true);
   const prevLengthRef = useRef(entries.length);
 
@@ -159,16 +183,13 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
           pushLines([payload.data]);
         }
       } catch {
-        // Frame bukan JSON: abaikan.
+        // abaikan frame non-JSON
       }
     };
 
     return () => socket.close();
   }, [sessionId, pushLines]);
 
-  // Saat ada log baru: auto-scroll HANYA jika user memang sedang berada di bawah.
-  // Jika user sedang scroll ke atas membaca log lama, posisi scroll dibiarkan diam
-  // dan tampilkan indikator jumlah log baru.
   useEffect(() => {
     const body = bodyRef.current;
     const added = entries.length - prevLengthRef.current;
@@ -186,6 +207,15 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
   useEffect(() => {
     sessionCache.set(sessionId, entries);
   }, [entries, sessionId]);
+
+  const filteredEntries = useMemo(() => {
+    const needle = searchQuery.trim().toLowerCase();
+    return entries.filter((entry) => {
+      if (levelFilter !== 'ALL' && entry.level !== levelFilter) return false;
+      if (needle && !entry.plainText.toLowerCase().includes(needle)) return false;
+      return true;
+    });
+  }, [entries, levelFilter, searchQuery]);
 
   const errorCount = entries.reduce(
     (count, entry) => (entry.isError && entry.time ? count + 1 : count),
@@ -230,12 +260,42 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
         </div>
       </header>
 
+      <div className="console-panel__filterbar">
+        <div className="console-panel__chips" role="group" aria-label="Filter level log">
+          {FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.key}
+              type="button"
+              className={
+                levelFilter === opt.key
+                  ? 'console-chip console-chip--active'
+                  : 'console-chip'
+              }
+              aria-pressed={levelFilter === opt.key}
+              onClick={() => setLevelFilter(opt.key)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          className="console-panel__search"
+          placeholder="Cari log…"
+          aria-label="Cari log"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+        />
+      </div>
+
       <div className="console-panel__viewport">
         <div className="console-panel__body" ref={bodyRef} onScroll={handleScroll}>
-          {entries.length === 0 ? (
-            <p className="console-panel__empty">Belum ada log.</p>
+          {filteredEntries.length === 0 ? (
+            <p className="console-panel__empty">
+              {entries.length === 0 ? 'Belum ada log.' : 'Tidak ada log yang cocok dengan filter.'}
+            </p>
           ) : (
-            entries.map((entry) => (
+            filteredEntries.map((entry) => (
               <span
                 key={entry.key}
                 className={entry.isError ? 'console-line console-line--error' : 'console-line'}

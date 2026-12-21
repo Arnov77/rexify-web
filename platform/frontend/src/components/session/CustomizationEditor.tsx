@@ -19,13 +19,51 @@ interface CustomizationEditorProps {
   onChange: (config: BotConfig) => void;
 }
 
-// Kunci di sini harus sama dengan GROUP_TEXT_SLOTS di core/lib/customization.js,
-// kalau tidak nilainya tersimpan tapi tidak pernah terbaca bot.
-const MAIN_TEXT_FIELDS: Array<{ key: keyof GroupTexts; label: string; hint: string; rows: number }> = [
-  { key: 'welcome', label: 'Anggota baru masuk', hint: 'Variabel: %user, %subject, %desc', rows: 5 },
-  { key: 'bye', label: 'Anggota keluar', hint: 'Variabel: %user', rows: 2 },
-  { key: 'promote', label: 'Dijadikan admin', hint: 'Variabel: %user', rows: 2 },
-  { key: 'demote', label: 'Admin dicabut', hint: 'Variabel: %user', rows: 2 },
+const MAIN_TEXT_FIELDS: Array<{
+  key: keyof GroupTexts;
+  label: string;
+  shortLabel: string;
+  hint: string;
+  tokens: string[];
+  rows: number;
+  fallback: string;
+}> = [
+  {
+    key: 'welcome',
+    label: 'Anggota baru masuk',
+    shortLabel: 'Welcome',
+    hint: 'Variabel: %user, %subject, %desc',
+    tokens: ['%user', '%subject', '%desc'],
+    rows: 5,
+    fallback: 'Halo %user 👋 Selamat datang di *%subject*!\n\n%desc',
+  },
+  {
+    key: 'bye',
+    label: 'Anggota keluar',
+    shortLabel: 'Leave',
+    hint: 'Variabel: %user',
+    tokens: ['%user'],
+    rows: 3,
+    fallback: 'Sampai jumpa %user 👋 Semoga sukses selalu.',
+  },
+  {
+    key: 'promote',
+    label: 'Dijadikan admin',
+    shortLabel: 'Promote',
+    hint: 'Variabel: %user',
+    tokens: ['%user'],
+    rows: 3,
+    fallback: 'Selamat %user, kamu sekarang jadi *Admin*! 🎉',
+  },
+  {
+    key: 'demote',
+    label: 'Admin dicabut',
+    shortLabel: 'Demote',
+    hint: 'Variabel: %user',
+    tokens: ['%user'],
+    rows: 3,
+    fallback: '%user telah diturunkan dari jabatan Admin.',
+  },
 ];
 
 const EXTRA_TEXT_FIELDS: Array<{ key: keyof GroupTexts; label: string; hint: string }> = [
@@ -39,9 +77,6 @@ const EXTRA_TEXT_FIELDS: Array<{ key: keyof GroupTexts; label: string; hint: str
   { key: 'restrict_off', label: 'Edit info: semua peserta', hint: 'Tanpa variabel' },
 ];
 
-// Panduan variabel — satu sumber untuk modal "Panduan variabel".
-// Semua token di sini benar-benar di-substitusi oleh core (menu.js & handler.js);
-// token lain akan tampil apa adanya, jadi jangan didaftarkan.
 const VARIABLE_GUIDE: PlaceholderGroup[] = [
   {
     title: 'Menu',
@@ -73,7 +108,6 @@ const VARIABLE_GUIDE: PlaceholderGroup[] = [
   },
 ];
 
-// Kosong = core memakai teks default di core/main.js.
 function emptyCustomization(): Customization {
   return {
     group_texts: {
@@ -94,6 +128,14 @@ function emptyCustomization(): Customization {
   };
 }
 
+function renderPreviewText(raw: string): string {
+  return raw
+    .replaceAll('%user', '@Arnov')
+    .replaceAll('%subject', 'Komunitas Rexify ID')
+    .replaceAll('%desc', 'Dilarang spam tautan & jaga etika.')
+    .replaceAll('%revoke', 'https://chat.whatsapp.com/ContohBaru');
+}
+
 export default function CustomizationEditor({
   sessionId,
   config,
@@ -104,10 +146,25 @@ export default function CustomizationEditor({
   const [draft, setDraft] = useState<Customization>(
     config.customSettings.customization ?? emptyCustomization(),
   );
+  const [activeKey, setActiveKey] = useState<keyof GroupTexts>('welcome');
   const [saving, setSaving] = useState(false);
+
+  const activeField =
+    MAIN_TEXT_FIELDS.find((f) => f.key === activeKey) ?? MAIN_TEXT_FIELDS[0];
 
   function updateText(key: keyof GroupTexts, value: string) {
     setDraft((prev) => ({ ...prev, group_texts: { ...prev.group_texts, [key]: value } }));
+  }
+
+  function insertToken(key: keyof GroupTexts, token: string) {
+    setDraft((prev) => {
+      const current = prev.group_texts[key] ?? '';
+      const sep = current.length > 0 && !current.endsWith(' ') && !current.endsWith('\n') ? ' ' : '';
+      return {
+        ...prev,
+        group_texts: { ...prev.group_texts, [key]: `${current}${sep}${token}` },
+      };
+    });
   }
 
   function updateMenu(key: 'header' | 'footer', value: string) {
@@ -124,7 +181,6 @@ export default function CustomizationEditor({
     }));
   }
 
-  // Urutan kosong harus menghapus kuncinya, bukan mengirim undefined.
   function setTagOrder(id: string, raw: string) {
     setDraft((prev) => {
       const style: MenuTagStyle = { ...prev.menu.tags[id] };
@@ -142,8 +198,6 @@ export default function CustomizationEditor({
     event.preventDefault();
     setSaving(true);
     try {
-      // customSettings dikirim utuh: server memvalidasi customization sebagai satu objek,
-      // bukan patch per field.
       const updated = await updateConfig(sessionId, {
         customSettings: { ...config.customSettings, customization: draft },
       });
@@ -155,6 +209,8 @@ export default function CustomizationEditor({
       setSaving(false);
     }
   }
+
+  const previewSource = draft.group_texts[activeField.key].trim() || activeField.fallback;
 
   return (
     <form className="settings-form" onSubmit={handleSave} noValidate>
@@ -168,34 +224,83 @@ export default function CustomizationEditor({
         </span>
       </p>
 
-      {/* Satu tombol panduan untuk semua variabel — bukan chip di tiap field. */}
       <div className="var-guide__bar">
         <PlaceholderGuide groups={VARIABLE_GUIDE} />
         <span className="var-guide__bar-hint">
-          Bingung variabel mana yang bisa dipakai? Buka panduannya.
+          Klik chip variabel untuk menyisipkan langsung ke template aktif.
         </span>
       </div>
 
       <fieldset className="settings-group">
         <legend className="settings-group__title">Template grup</legend>
 
-        {MAIN_TEXT_FIELDS.map((field) => (
-          <div className="field" key={field.key}>
-            <label className="field__label" htmlFor={`ct-${field.key}`}>
-              {field.label}
-            </label>
-            <textarea
-              id={`ct-${field.key}`}
-              className="textarea"
-              rows={field.rows}
-              maxLength={1500}
-              value={draft.group_texts[field.key]}
-              placeholder="Kosongkan untuk memakai teks bawaan."
-              onChange={(event) => updateText(field.key, event.target.value)}
-            />
-            <p className="field__hint">{field.hint}</p>
+        <div className="tpl-editor-layout">
+          <div className="tpl-editor-main">
+            <div className="tpl-pills" role="group" aria-label="Pilih template grup">
+              {MAIN_TEXT_FIELDS.map((field) => (
+                <button
+                  key={field.key}
+                  type="button"
+                  className={
+                    activeField.key === field.key
+                      ? 'ai-preset-btn ai-preset-btn--pills ai-preset-btn--active'
+                      : 'ai-preset-btn ai-preset-btn--pills'
+                  }
+                  aria-pressed={activeField.key === field.key}
+                  onClick={() => setActiveKey(field.key)}
+                >
+                  {field.shortLabel}
+                </button>
+              ))}
+            </div>
+
+            <div className="field">
+              <div className="ai-field__head">
+                <label className="field__label" htmlFor={`ct-${activeField.key}`}>
+                  {activeField.label}
+                </label>
+                <div className="tpl-token-chips">
+                  {activeField.tokens.map((token) => (
+                    <button
+                      key={token}
+                      type="button"
+                      className="tpl-token-chip mono"
+                      onClick={() => insertToken(activeField.key, token)}
+                    >
+                      {token}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <textarea
+                id={`ct-${activeField.key}`}
+                className="textarea"
+                rows={activeField.rows}
+                maxLength={1500}
+                value={draft.group_texts[activeField.key]}
+                placeholder="Kosongkan untuk memakai teks bawaan."
+                onChange={(event) => updateText(activeField.key, event.target.value)}
+              />
+              <p className="field__hint">{activeField.hint}</p>
+            </div>
           </div>
-        ))}
+
+          <div className="wa-preview" aria-label="Pratinjau pesan WhatsApp">
+            <div className="wa-preview__header">
+              <span className="wa-preview__avatar" aria-hidden="true">
+                KG
+              </span>
+              <div>
+                <p className="wa-preview__name">Komunitas Rexify ID</p>
+                <p className="wa-preview__sub">Pratinjau {activeField.shortLabel}</p>
+              </div>
+            </div>
+            <div className="wa-preview__body">
+              <div className="wa-preview__bubble">{renderPreviewText(previewSource)}</div>
+              <span className="wa-preview__time">19.35</span>
+            </div>
+          </div>
+        </div>
 
         <details className="ai-advanced">
           <summary className="ai-advanced__summary">
@@ -227,36 +332,38 @@ export default function CustomizationEditor({
       <fieldset className="settings-group">
         <legend className="settings-group__title">Menu</legend>
 
-        <div className="field">
-          <label className="field__label" htmlFor="ct-menu-header">
-            Bagian atas menu
-          </label>
-          <textarea
-            id="ct-menu-header"
-            className="textarea"
-            rows={4}
-            maxLength={1200}
-            value={draft.menu.header}
-            placeholder="Kosongkan untuk memakai bagian atas bawaan."
-            onChange={(event) => updateMenu('header', event.target.value)}
-          />
-          <p className="field__hint">Dipakai di paling atas menu. Kosong = header bawaan.</p>
-        </div>
+        <div className="settings-grid">
+          <div className="field">
+            <label className="field__label" htmlFor="ct-menu-header">
+              Bagian atas menu
+            </label>
+            <textarea
+              id="ct-menu-header"
+              className="textarea"
+              rows={4}
+              maxLength={1200}
+              value={draft.menu.header}
+              placeholder="Kosongkan untuk memakai bagian atas bawaan."
+              onChange={(event) => updateMenu('header', event.target.value)}
+            />
+            <p className="field__hint">Dipakai di paling atas menu. Kosong = header bawaan.</p>
+          </div>
 
-        <div className="field">
-          <label className="field__label" htmlFor="ct-menu-footer">
-            Bagian bawah menu
-          </label>
-          <textarea
-            id="ct-menu-footer"
-            className="textarea"
-            rows={3}
-            maxLength={1200}
-            value={draft.menu.footer}
-            placeholder="Kosongkan untuk memakai bagian bawah bawaan."
-            onChange={(event) => updateMenu('footer', event.target.value)}
-          />
-          <p className="field__hint">Dipakai di paling bawah menu. Kosong = footer bawaan.</p>
+          <div className="field">
+            <label className="field__label" htmlFor="ct-menu-footer">
+              Bagian bawah menu
+            </label>
+            <textarea
+              id="ct-menu-footer"
+              className="textarea"
+              rows={4}
+              maxLength={1200}
+              value={draft.menu.footer}
+              placeholder="Kosongkan untuk memakai bagian bawah bawaan."
+              onChange={(event) => updateMenu('footer', event.target.value)}
+            />
+            <p className="field__hint">Dipakai di paling bawah menu. Kosong = footer bawaan.</p>
+          </div>
         </div>
 
         <p className="field__hint">

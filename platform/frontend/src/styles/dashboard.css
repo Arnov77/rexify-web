@@ -624,3 +624,63 @@
 @media (prefers-reduced-motion: reduce) {
   .skel { animation: none; }
 }
+
+/* Console filter pills & search bar */
+.console-panel__filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 6px var(--space-md);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+}
+
+.console-panel__chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.console-panel__chips::-webkit-scrollbar {
+  display: none;
+}
+
+.console-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.console-chip:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.console-chip--active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.console-panel__search {
+  height: 24px;
+  width: 150px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: #050507;
+  color: #e4e4e7;
+  font-size: 11px;
+  outline: none;
+}
+
+.console-panel__search:focus {
+  border-color: var(--color-primary);
+}
