@@ -3,18 +3,18 @@
   color-scheme: dark;
 
   /* Brand */
-  --color-primary: #6c63ff;
-  --color-primary-hover: #574fd6;
-  --color-primary-muted: #6c63ff22;
+  --color-primary: #6366f1;
+  --color-primary-hover: #4f46e5;
+  --color-primary-muted: #6366f124;
   /* Turunan primary-hover untuk state hover tombol primary, supaya teks putih tetap >= 4.5:1. */
   --color-primary-strong: color-mix(in srgb, var(--color-primary-hover) 85%, #000000);
 
   /* Surface — dark default */
-  --color-bg: #0f0f13;
-  --color-surface: #17171d;
-  --color-surface-raised: #1e1e27;
-  --color-border: #2a2a35;
-  --color-border-subtle: #1e1e27;
+  --color-bg: #09090b;
+  --color-surface: #121216;
+  --color-surface-raised: #18181f;
+  --color-border: #27272a;
+  --color-border-subtle: #1c1c22;
 
   /* Text — dark */
   --color-text-primary: #ededed;
@@ -22,20 +22,20 @@
   --color-text-muted: #55555f;
 
   /* Semantic */
-  --color-success: #22c55e;
-  --color-success-muted: #22c55e18;
-  --color-error: #ef4444;
-  --color-error-muted: #ef444418;
+  --color-success: #10b981;
+  --color-success-muted: #10b9811f;
+  --color-error: #f43f5e;
+  --color-error-muted: #f43f5e1c;
   --color-warning: #f59e0b;
   --color-warning-muted: #f59e0b18;
   --color-info: #38bdf8;
   --color-info-muted: #38bdf818;
 
   /* Status bot */
-  --status-active: #22c55e;
+  --status-active: #10b981;
   --status-connecting: #f59e0b;
   --status-disconnected: #55555f;
-  --status-banned: #ef4444;
+  --status-banned: #f43f5e;
 
   /* Overlay modal */
   --color-overlay: rgba(0, 0, 0, 0.75);

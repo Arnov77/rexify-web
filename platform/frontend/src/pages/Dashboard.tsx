@@ -30,9 +30,7 @@ import type { Session } from '../lib/types';
 import '../styles/dashboard.css';
 
 const RUNNING_STATUSES = new Set(['active', 'connecting', 'qr_pending']);
-// Status bot bisa berubah tanpa aksi user (reconnect otomatis), jadi disegarkan berkala.
 const STATUS_POLL_MS = 15_000;
-// Panel console yang terbuka disimpan supaya tetap terbuka setelah halaman di-refresh.
 const CONSOLE_STORAGE_KEY = 'rexify.console.session';
 
 function readStoredConsole(): string | null {
@@ -52,6 +50,13 @@ function writeStoredConsole(sessionId: string | null): void {
   }
 }
 
+function formatPlanBadge(plan: string | undefined): string {
+  if (!plan || plan === 'free') return 'Trial Member';
+  if (plan === 'enterprise') return 'Enterprise';
+  if (plan === 'pro') return 'Pro';
+  return plan.charAt(0).toUpperCase() + plan.slice(1);
+}
+
 export default function Dashboard() {
   const { user, limits, logout } = useAuth();
   const { showToast } = useToast();
@@ -65,20 +70,24 @@ export default function Dashboard() {
   const [qrSession, setQrSession] = useState<Session | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Session | null>(null);
   const [deleting, setDeleting] = useState(false);
-  // Bot yang panel log-nya terbuka (satu panel sekaligus, menempel di kartunya).
   const [logSessionId, setLogSessionId] = useState<string | null>(() => readStoredConsole());
   const [restartingId, setRestartingId] = useState<string | null>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [globalStats, setGlobalStats] = useState<GlobalStats | null>(null);
 
   function formatExpiry(iso: string | null | undefined): string {
-    if (!iso) return '—'
-    const d = new Date(iso)
-    if (Number.isNaN(d.getTime())) return '—'
-    return d.toLocaleString('id-ID', {
-      day: 'numeric', month: 'short', year: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    }).replace(' WIB', '')
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d
+      .toLocaleString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+      .replace(' WIB', '');
   }
 
   const load = useCallback(async () => {
@@ -87,7 +96,6 @@ export default function Dashboard() {
       const list = await listSessions();
       setSessions(list);
 
-      // Katalog sama untuk semua bot; kalau gagal dimuat, jumlah command tampil "—".
       const catalog = await getCommandCatalog().catch(() => null);
       const counts = await Promise.all(
         list.map(async (session) => {
@@ -118,9 +126,6 @@ export default function Dashboard() {
     void load();
   }, [load]);
 
-  // Segarkan hanya kolom status: daftar bot + jumlah plugin tidak perlu di-fetch ulang,
-  // dan hasil reconcile dari server (mis. 'connecting' → 'active') langsung terpakai.
-  // Poll gagal beruntun → tandai status usang, jangan biarkan kartu terbaca fresh.
   const [statusStale, setStatusStale] = useState(false);
   const pollFailures = useRef(0);
 
@@ -140,7 +145,6 @@ export default function Dashboard() {
         } catch {
           pollFailures.current += 1;
           if (pollFailures.current >= 2) setStatusStale(true);
-          // Diamkan: percobaan berikutnya menyusul 15 detik lagi.
         }
       })();
     }, STATUS_POLL_MS);
@@ -158,7 +162,6 @@ export default function Dashboard() {
     try {
       const result = await connectSession(session.id);
       await load();
-      // Credentials Baileys sudah ada → bot reconnect sendiri tanpa QR/pairing.
       if (result.session?.has_credentials) {
         showToast('Bot sedang menghubungkan…', 'success');
       } else {
@@ -212,7 +215,6 @@ export default function Dashboard() {
     }
   }
 
-  // Satu panel console sekaligus; klik Log pada bot yang sama menutup panelnya.
   function handleToggleLog(session: Session): void {
     setLogSessionId((current) => {
       const next = current === session.id ? null : session.id;
@@ -226,7 +228,6 @@ export default function Dashboard() {
     writeStoredConsole(null);
   }
 
-  // Session bisa hilang (dihapus / beda akun) setelah refresh: jangan biarkan panel yatim.
   useEffect(() => {
     if (!logSessionId || sessions.length === 0) return;
     if (sessions.some((session) => session.id === logSessionId)) return;
@@ -236,9 +237,9 @@ export default function Dashboard() {
   }, [sessions, logSessionId]);
 
   const runningCount = sessions.filter((session) => RUNNING_STATUSES.has(session.status)).length;
-  const quota = limits?.sessions ?? 0;
+  const quota = limits?.sessions ?? stats?.quota ?? 0;
+  const quotaPercent = quota > 0 ? Math.min(100, Math.round((runningCount / quota) * 100)) : 0;
 
-  // Array baru tiap render bikin Sidebar ikut render ulang tanpa perubahan data.
   const sidebarSessions = useMemo(
     () => sessions.map((session) => ({ id: session.id, label: session.label, status: session.status })),
     [sessions],
@@ -260,8 +261,6 @@ export default function Dashboard() {
       sessions={sidebarSessions}
       onLogout={logout}
     >
-      {/* Ringkasan atas: server online, statistik user/grup, paket & masa aktif.
-          Saat loading, tampilkan skeleton dengan bentuk kartu yang sama. */}
       {loading ? (
         <div className="stat-cards" role="status" aria-label="Memuat ringkasan">
           {[0, 1, 2, 3].map((i) => (
@@ -273,48 +272,64 @@ export default function Dashboard() {
           ))}
         </div>
       ) : (
-      <div className="stat-cards">
-        <div className="stat-card">
-          <span className="stat-card__label">Bot Online</span>
-          <span className="stat-card__value">
-            {globalStats ? `${globalStats.botsActive}/${globalStats.botsTotal}` : '—'} Online
-          </span>
-          <span className="stat-card__badge">bot aktif platform</span>
+        <div className="stat-cards">
+          <div className="stat-card">
+            <span className="stat-card__label">Bot Online</span>
+            <span className="stat-card__value">
+              {globalStats ? `${globalStats.botsActive}/${globalStats.botsTotal}` : '—'}
+            </span>
+            <span className="stat-card__meta">
+              <span className="stat-card__dot stat-card__dot--online" aria-hidden="true" />
+              Online platform
+            </span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-card__label">Statistik</span>
+            <span className="stat-card__value">
+              {globalStats ? globalStats.userGroups.toLocaleString('id-ID') : '—'}
+            </span>
+            <span className="stat-card__meta">User / Grup (global)</span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-card__label">Bot kamu</span>
+            <span className="stat-card__value">
+              {runningCount}/{quota} <span className="stat-card__unit">aktif</span>
+            </span>
+            <div className="stat-card__progress" aria-hidden="true">
+              <span className="stat-card__progress-bar" style={{ width: `${quotaPercent}%` }} />
+            </div>
+            <Link to="/billing" className="stat-card__link">
+              Paket &amp; harga ›
+            </Link>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-card__label">Masa aktif</span>
+            <span className="stat-card__value stat-card__value--sm">
+              {formatExpiry(user?.plan_expires_at ?? user?.trial_ends_at)}
+            </span>
+            <span className="stat-card__badge">{formatPlanBadge(user?.plan)}</span>
+          </div>
         </div>
-        <div className="stat-card">
-          <span className="stat-card__label">Statistik</span>
-          <span className="stat-card__value">{globalStats ? globalStats.userGroups.toLocaleString('id-ID') : '—'}</span>
-          <span className="stat-card__badge">User/Grup (global)</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__label">Bot kamu</span>
-          <span className="stat-card__value">
-            {stats ? `${stats.botsActive}/${stats.quota}` : '—'} aktif
-          </span>
-          <Link to="/billing" className="stat-card__link">Lihat paket &amp; harga</Link>
-        </div>
-        <div className="stat-card">
-          <span className="stat-card__label">Masa aktif</span>
-          <span className="stat-card__value stat-card__value--sm">
-            {formatExpiry(user?.plan_expires_at ?? user?.trial_ends_at)}
-          </span>
-          <span className="stat-card__badge">{user?.plan === 'free' ? 'Trial Member' : 'Pro'}</span>
-        </div>
-      </div>
       )}
 
       {sessions.length > 0 && (
         <div className="dashboard-toolbar">
-          <p className="caption">
-            {statusStale && (
-              <span className="caption status-stale" role="status">
-                Status tidak diperbarui — koneksi dashboard bermasalah.{' '}
-              </span>
-            )}
-            {runningCount} dari {quota} bot berjalan
-          </p>
+          <div className="dashboard-toolbar__heading">
+            <h2 className="dashboard-toolbar__title">Bot Kamu</h2>
+            <p className="caption">
+              {statusStale && (
+                <span className="caption status-stale" role="status">
+                  Status tidak diperbarui — koneksi dashboard bermasalah.{' '}
+                </span>
+              )}
+              ({runningCount} dari {quota} berjalan)
+            </p>
+          </div>
 
-          <Button onClick={() => setAddOpen(true)}>
+          <Button size="sm" onClick={() => setAddOpen(true)}>
             <IconPlus size={16} />
             Buat bot
           </Button>

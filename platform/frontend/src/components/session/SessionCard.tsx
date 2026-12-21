@@ -8,7 +8,6 @@ interface SessionCardProps {
   session: Session;
   commandCount: number | null;
   busy: boolean;
-  // Restart hanya masuk akal untuk bot aktif; loading ditahan di tombolnya sendiri.
   restarting?: boolean;
   logOpen?: boolean;
   onConnect: (session: Session) => void;
@@ -49,14 +48,23 @@ export default function SessionCard({
     session.status === 'qr_pending';
 
   return (
-    <article className="card session-card">
+    <article className={isRunning ? 'card session-card session-card--active' : 'card session-card'}>
       <div className="session-card__top">
         <div className="session-card__identity">
-          <span className="session-card__avatar" aria-hidden="true">
+          <span
+            className={
+              isRunning
+                ? 'session-card__avatar session-card__avatar--active'
+                : 'session-card__avatar'
+            }
+            aria-hidden="true"
+          >
             {initials(session)}
           </span>
           <div className="session-card__meta">
-            <p className="session-card__name">{session.label ?? 'Bot tanpa nama'}</p>
+            <Link className="session-card__name" to={`/sessions/${session.id}`}>
+              {session.label ?? 'Bot tanpa nama'}
+            </Link>
             <p className="session-card__phone mono">
               {session.phone_number ?? session.phone_number_input ?? 'Belum terhubung'}
             </p>
@@ -65,43 +73,61 @@ export default function SessionCard({
         <StatusBadge status={session.status} />
       </div>
 
-      <div className="session-card__actions">
-        {isRunning ? (
-          <Button variant="secondary" size="sm" onClick={() => onDisconnect(session)} loading={busy}>
-            Hentikan
-          </Button>
-        ) : (
-          <Button size="sm" onClick={() => onConnect(session)} loading={busy}>
-            Jalankan
-          </Button>
-        )}
+      <div className="session-card__info caption">
+        <span>Dibuat {dateFormat.format(new Date(session.created_at))}</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          {commandCount === null ? 'Command: —' : `${commandCount} command aktif`}
+        </span>
+      </div>
 
-        {/* Restart = stop + spawn ulang; hanya untuk bot yang benar-benar aktif. */}
-        {session.status === 'active' && (
+      <div className="session-card__actions">
+        <div className="session-card__actions-group">
+          {isRunning ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="session-card__btn-stop"
+              onClick={() => onDisconnect(session)}
+              loading={busy}
+            >
+              Hentikan
+            </Button>
+          ) : (
+            <Button size="sm" onClick={() => onConnect(session)} loading={busy}>
+              Jalankan
+            </Button>
+          )}
+
+          {session.status === 'active' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="session-card__btn-restart"
+              loading={restarting}
+              onClick={() => onRestart(session)}
+              aria-label={`Mulai ulang bot ${session.label ?? session.id}`}
+            >
+              <IconRefresh size={15} />
+              <span className="session-card__restart-label">Mulai ulang</span>
+            </Button>
+          )}
+
           <Button
             variant="ghost"
             size="sm"
-            loading={restarting}
-            onClick={() => onRestart(session)}
+            className={logOpen ? 'session-card__btn-log session-card__btn-log--active' : 'session-card__btn-log'}
+            onClick={() => onToggleLog(session)}
+            aria-expanded={logOpen}
           >
-            <IconRefresh size={16} />
-            Mulai ulang
+            <IconTerminal size={15} />
+            Log
           </Button>
-        )}
 
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onToggleLog(session)}
-          aria-expanded={logOpen}
-        >
-          <IconTerminal size={16} />
-          Log
-        </Button>
-
-        <Link className="btn btn--ghost btn--sm" to={`/sessions/${session.id}`}>
-          Kelola
-        </Link>
+          <Link className="btn btn--ghost btn--sm" to={`/sessions/${session.id}`}>
+            Kelola
+          </Link>
+        </div>
 
         <button
           type="button"
@@ -111,14 +137,6 @@ export default function SessionCard({
         >
           <IconTrash size={16} />
         </button>
-      </div>
-
-      <div className="session-card__footer caption">
-        <span>Dibuat {dateFormat.format(new Date(session.created_at))}</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {commandCount === null ? 'Command: —' : `${commandCount} command aktif`}
-        </span>
       </div>
     </article>
   );

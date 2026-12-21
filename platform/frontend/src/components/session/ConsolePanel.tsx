@@ -3,11 +3,10 @@ import { IconClose } from '../icons';
 import { getToken } from '../../lib/api';
 import { parseAnsi, sliceSpans, stripAnsi, type AnsiSpan } from '../../lib/ansi';
 
-// Batasi memori: simpan 500 baris terakhir, buang 100 sekaligus saat lewat.
 const MAX_LINES = 500;
 const TRIM_COUNT = 100;
-// Jarak dari dasar dianggap "masih di bawah" untuk auto-scroll.
-const BOTTOM_THRESHOLD_PX = 8;
+// Ambang lebih longgar (36px) supaya touch scroll di mobile tidak gampang memutus sticky bottom.
+const BOTTOM_THRESHOLD_PX = 36;
 
 interface ConsolePanelProps {
   sessionId: string;
@@ -19,22 +18,16 @@ interface LogEntry {
   isError: boolean;
   time: string | null;
   spans: AnsiSpan[];
+  plainText: string;
 }
 
 type ConnectionState = 'connecting' | 'open' | 'closed';
 
-// Cache per session selama halaman hidup: panel yang ditutup lalu dibuka lagi tidak
-// memuat ulang history server, sehingga tombol "Bersihkan" tetap berlaku.
 const sessionCache = new Map<string, LogEntry[]>();
 
-// Log core memakai "HH:MM:SS", log lain (PM2/pino) "YYYY-MM-DD HH:MM:SS".
-// Baris error dari error.log diawali "[ERR] " oleh server, jadi prefix itu ikut
-// dilewati supaya timestamp tetap tampil di kolom waktu.
 const TIME_RE =
   /^(?:\[ERR\]\s*)?(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?|\d{2}:\d{2}:\d{2})\s*[:\-|]?\s*/;
 
-// Baris bot diawali escape warna (ESC[90m...), jadi timestamp dicari di teks bersih
-// lalu jumlah karakter itu dipotong dari span berwarna.
 function buildEntry(key: number, line: string): LogEntry {
   const plain = stripAnsi(line);
   const match = TIME_RE.exec(plain);
@@ -45,19 +38,22 @@ function buildEntry(key: number, line: string): LogEntry {
     isError: plain.trimStart().startsWith('[ERR]'),
     time: match?.[1] ?? null,
     spans: sliceSpans(parseAnsi(line), offset),
+    plainText: plain,
   };
 }
 
 export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) {
   const [entries, setEntries] = useState<LogEntry[]>(() => sessionCache.get(sessionId) ?? []);
   const [status, setStatus] = useState<ConnectionState>('connecting');
-  // History server hanya dipakai saat panel pertama kali dibuka untuk session ini.
-  const historyUsed = useRef(sessionCache.has(sessionId));
+  const [unseenCount, setUnseenCount] = useState(0);
+  const [copied, setCopied] = useState(false);
 
+  const historyUsed = useRef(sessionCache.has(sessionId));
   const bodyRef = useRef<HTMLDivElement>(null);
   const nextKey = useRef(1);
-  // Diisi false saat user scroll ke atas: jangan paksa auto-scroll selama dia membaca.
+  // Diisi false saat user scroll ke atas: JANGAN paksa scroll ke atas atau ke bawah saat dia membaca.
   const stickToBottom = useRef(true);
+  const prevLengthRef = useRef(entries.length);
 
   const pushLines = useCallback((lines: string[], replace = false) => {
     setEntries((current) => {
@@ -71,14 +67,61 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
 
   const clear = useCallback(() => {
     setEntries([]);
+    setUnseenCount(0);
     stickToBottom.current = true;
+    prevLengthRef.current = 0;
   }, []);
+
+  const scrollToBottom = useCallback((smooth = true) => {
+    const body = bodyRef.current;
+    if (!body) return;
+    body.scrollTo({
+      top: body.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto',
+    });
+    stickToBottom.current = true;
+    setUnseenCount(0);
+  }, []);
+
+  const copyLogs = useCallback(() => {
+    const text = entries.map((e) => e.plainText).join('\n');
+    const markCopied = () => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+    } else {
+      fallbackCopy(text, markCopied);
+    }
+  }, [entries]);
+
+  function fallbackCopy(text: string, done: () => void): void {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      done();
+    } catch {
+      // ignore
+    }
+    ta.remove();
+  }
 
   function handleScroll(): void {
     const body = bodyRef.current;
     if (!body) return;
-    stickToBottom.current =
+    const isAtBottom =
       body.scrollTop + body.clientHeight >= body.scrollHeight - BOTTOM_THRESHOLD_PX;
+    stickToBottom.current = isAtBottom;
+    if (isAtBottom && unseenCount > 0) {
+      setUnseenCount(0);
+    }
   }
 
   useEffect(() => {
@@ -89,7 +132,6 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
     }
 
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    // Token dikirim sebagai subprotocol header upgrade (bearer.<jwt>), bukan query string.
     const socket = new WebSocket(
       `${protocol}://${window.location.host}/api/ws/logs/${sessionId}`,
       [`bearer.${token}`],
@@ -108,8 +150,6 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
         };
 
         if (payload.type === 'history' && Array.isArray(payload.lines)) {
-          // Reconnect saat panel dibuka ulang tidak boleh mengembalikan log yang sudah
-          // dibersihkan: history hanya dipakai sekali per session per halaman.
           if (historyUsed.current) return;
           historyUsed.current = true;
           pushLines(payload.lines, true);
@@ -119,26 +159,34 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
           pushLines([payload.data]);
         }
       } catch {
-        // Frame bukan JSON (mis. pesan bawaan server): abaikan.
+        // Frame bukan JSON: abaikan.
       }
     };
 
     return () => socket.close();
   }, [sessionId, pushLines]);
 
-  // Auto-scroll ke bawah hanya kalau user memang sedang di bawah.
+  // Saat ada log baru: auto-scroll HANYA jika user memang sedang berada di bawah.
+  // Jika user sedang scroll ke atas membaca log lama, posisi scroll dibiarkan diam
+  // dan tampilkan indikator jumlah log baru.
   useEffect(() => {
     const body = bodyRef.current;
-    if (!body || !stickToBottom.current) return;
-    body.scrollTop = body.scrollHeight;
-  }, [entries]);
+    const added = entries.length - prevLengthRef.current;
+    prevLengthRef.current = entries.length;
 
-  // Simpan isi panel selama halaman hidup: tutup/buka panel dan "Bersihkan" tetap konsisten.
+    if (!body) return;
+    if (stickToBottom.current) {
+      body.scrollTop = body.scrollHeight;
+      if (unseenCount !== 0) setUnseenCount(0);
+    } else if (added > 0) {
+      setUnseenCount((count) => count + added);
+    }
+  }, [entries, unseenCount]);
+
   useEffect(() => {
     sessionCache.set(sessionId, entries);
   }, [entries, sessionId]);
 
-  // Satu dump error bisa ratusan baris lanjutan; hitung header-nya saja (yang punya waktu).
   const errorCount = entries.reduce(
     (count, entry) => (entry.isError && entry.time ? count + 1 : count),
     0,
@@ -146,10 +194,28 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
 
   return (
     <section className="console-panel" aria-label="Console log bot">
+      <div className="console-panel__accent" aria-hidden="true" />
       <header className="console-panel__header">
-        <span className="console-panel__title">Console</span>
+        <div className="console-panel__title-group">
+          <span className="console-panel__title">Console</span>
+          <span
+            className={
+              status === 'open'
+                ? 'console-status console-status--on'
+                : 'console-status console-status--off'
+            }
+          >
+            <span className="console-status__dot" aria-hidden="true" />
+            {status === 'open' ? 'Terhubung' : status === 'connecting' ? 'Menghubungkan…' : 'Terputus'}
+          </span>
+        </div>
 
         <div className="console-panel__actions">
+          {entries.length > 0 && (
+            <button type="button" className="console-panel__btn" onClick={copyLogs}>
+              {copied ? 'Disalin' : 'Salin'}
+            </button>
+          )}
           <button type="button" className="console-panel__btn" onClick={clear}>
             Bersihkan
           </button>
@@ -164,57 +230,59 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
         </div>
       </header>
 
-      <div className="console-panel__body" ref={bodyRef} onScroll={handleScroll}>
-        {entries.length === 0 ? (
-          <p className="console-panel__empty">Belum ada log.</p>
-        ) : (
-          entries.map((entry) => (
-            <span
-              key={entry.key}
-              className={entry.isError ? 'console-line console-line--error' : 'console-line'}
-            >
-              {entry.isError && <span className="console-line__badge">ERR</span>}
-              {entry.time && <span className="console-line__time">{entry.time}</span>}
-              {entry.spans.map((span, index) => (
-                <span
-                  // Span tidak punya id stabil; urutan dalam satu baris sudah tetap.
-                  key={index}
-                  className={span.className || undefined}
-                  style={
-                    span.color || span.background
-                      ? { color: span.color ?? undefined, background: span.background ?? undefined }
-                      : undefined
-                  }
-                >
-                  {span.text}
-                </span>
-              ))}
-            </span>
-          ))
+      <div className="console-panel__viewport">
+        <div className="console-panel__body" ref={bodyRef} onScroll={handleScroll}>
+          {entries.length === 0 ? (
+            <p className="console-panel__empty">Belum ada log.</p>
+          ) : (
+            entries.map((entry) => (
+              <span
+                key={entry.key}
+                className={entry.isError ? 'console-line console-line--error' : 'console-line'}
+              >
+                {entry.isError && <span className="console-line__badge">ERR</span>}
+                {entry.time && <span className="console-line__time">{entry.time}</span>}
+                {entry.spans.map((span, index) => (
+                  <span
+                    key={index}
+                    className={span.className || undefined}
+                    style={
+                      span.color || span.background
+                        ? { color: span.color ?? undefined, background: span.background ?? undefined }
+                        : undefined
+                    }
+                  >
+                    {span.text}
+                  </span>
+                ))}
+              </span>
+            ))
+          )}
+        </div>
+
+        {unseenCount > 0 && (
+          <button
+            type="button"
+            className="console-jump-btn"
+            onClick={() => scrollToBottom(true)}
+            aria-label={`Lihat ${unseenCount} log baru di bawah`}
+          >
+            ↓ {unseenCount} log baru
+          </button>
         )}
       </div>
 
       <footer className="console-panel__footer">
-        <span
-          className={
-            status === 'open' ? 'console-status console-status--on' : 'console-status console-status--off'
-          }
-        >
-          <span className="console-status__dot" aria-hidden="true" />
-          {status === 'open' ? 'Terhubung' : status === 'connecting' ? 'Menghubungkan…' : 'Terputus'}
-        </span>
-        {entries.length > 0 && (
+        <span>{entries.length} baris</span>
+        {errorCount > 0 && (
           <>
             <span aria-hidden="true">·</span>
-            <span>{entries.length} baris</span>
-            {errorCount > 0 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="console-panel__error-count">{errorCount} error</span>
-              </>
-            )}
+            <span className="console-panel__error-count">{errorCount} error</span>
           </>
         )}
+        <span className="console-panel__scroll-hint">
+          {unseenCount > 0 ? 'Scroll terkunci' : 'Auto-scroll aktif'}
+        </span>
       </footer>
     </section>
   );
