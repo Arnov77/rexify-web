@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { IconSave } from '../icons';
 import Button from '../ui/Button';
 import PlaceholderGuide, { type PlaceholderGroup } from './PlaceholderGuide';
 import { useToast } from '../ui/Toast';
@@ -454,8 +455,9 @@ export default function CustomizationEditor({
         <Button type="button" variant="ghost" onClick={() => setDraft(emptyCustomization())}>
           Kembalikan ke bawaan
         </Button>
-        <Button type="submit" loading={saving}>
-          Simpan
+        <Button type="submit" className="btn--gradient" loading={saving}>
+          <IconSave size={15} />
+          Simpan tampilan
         </Button>
       </div>
     </form>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { IconSave, IconSend, IconSparkles } from '../icons';
 import Button from '../ui/Button';
 import { useToast } from '../ui/Toast';
 import { ApiError } from '../../lib/api';
@@ -272,8 +273,9 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
         </details>
 
         <div className="settings-actions">
-          <Button type="submit" loading={saving}>
-            Simpan
+          <Button type="submit" className="btn--gradient" loading={saving}>
+            <IconSave size={15} />
+            Simpan pengaturan AI
           </Button>
         </div>
       </form>
@@ -281,7 +283,7 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
       <aside className="ai-sim" aria-label="Simulasi gaya balasan AI">
         <header className="ai-sim__header">
           <span className="ai-sim__avatar" aria-hidden="true">
-            ✨
+            <IconSparkles size={15} />
           </span>
           <div className="ai-sim__meta">
             <p className="ai-sim__title">Simulasi · {draft.name.trim() || 'Bot'}</p>
@@ -329,6 +331,7 @@ export default function AiSettingsEditor({ sessionId, config, onChange }: AiSett
             }}
           />
           <Button type="button" size="sm" onClick={handleSimulate}>
+            <IconSend size={14} />
             Kirim
           </Button>
         </div>

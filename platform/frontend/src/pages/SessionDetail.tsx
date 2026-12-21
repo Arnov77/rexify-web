@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { IconArrowLeft, IconClose, IconEditOutline, IconKey, IconPalette, IconPlay, IconRotateCw, IconSliders, IconSparkles, IconStop, IconTerminalOutline } from '../components/icons';
+import { IconArrowLeft, IconBot, IconClose, IconEditOutline, IconGauge, IconIdCard, IconKey, IconKeyRound, IconPalette, IconPlay, IconRotateCw, IconSave, IconShieldCheck, IconSliders, IconSparkles, IconStop, IconTerminalOutline, IconUsers, IconZap } from '../components/icons';
 import AppLayout from '../components/layout/AppLayout';
 import AiSettingsEditor from '../components/session/AiSettingsEditor';
 import CustomizationEditor from '../components/session/CustomizationEditor';
@@ -755,14 +755,66 @@ export default function SessionDetail() {
                 >
                   {(session.label ?? session.phone_number ?? 'WA').slice(0, 2).toUpperCase()}
                 </span>
-                <div>
-                  <h2 className="detail-header__name">{session.label ?? 'Bot tanpa nama'}</h2>
+                <div className="detail-header__info">
+                  <div className="detail-header__title-row">
+                    <h2 className="detail-header__name">{session.label ?? 'Bot tanpa nama'}</h2>
+                    <StatusBadge status={session.status} />
+                  </div>
                   <p className="detail-header__phone mono">
                     {session.phone_number ?? session.phone_number_input ?? 'Belum terhubung'}
                   </p>
                 </div>
               </div>
-              <StatusBadge status={session.status} />
+
+              <div className="detail-actions">
+                {isRunning ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="session-card__btn-stop"
+                    onClick={() => void handleDisconnect()}
+                    loading={busy}
+                  >
+                    <IconStop size={14} />
+                    Hentikan
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    className="btn--gradient"
+                    onClick={() => void handleConnect()}
+                    loading={busy}
+                  >
+                    <IconPlay size={14} />
+                    Jalankan
+                  </Button>
+                )}
+                {session.status === 'active' && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={restarting}
+                    onClick={() => void handleRestart()}
+                  >
+                    <IconRotateCw size={14} />
+                    Mulai ulang
+                  </Button>
+                )}
+                <Button variant="secondary" size="sm" onClick={() => setChangePhoneOpen(true)}>
+                  <IconEditOutline size={14} />
+                  Ganti nomor
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="btn--danger-ghost"
+                  loading={deletingCreds}
+                  onClick={() => setConfirmDeleteCreds(true)}
+                >
+                  <IconKey size={14} />
+                  Hapus kredensial
+                </Button>
+              </div>
             </div>
 
             <dl className="detail-meta">
@@ -775,7 +827,7 @@ export default function SessionDetail() {
                 <dd>
                   {session.connected_at
                     ? dateFormat.format(new Date(session.connected_at))
-                    : '-'}
+                    : '—'}
                 </dd>
               </div>
               <div>
@@ -783,43 +835,6 @@ export default function SessionDetail() {
                 <dd>{dateFormat.format(new Date(session.created_at))}</dd>
               </div>
             </dl>
-
-            <div className="detail-actions">
-              {isRunning ? (
-                <Button variant="secondary" className="session-card__btn-stop" onClick={() => void handleDisconnect()} loading={busy}>
-                  <IconStop size={14} />
-                  Hentikan
-                </Button>
-              ) : (
-                <Button onClick={() => void handleConnect()} loading={busy}>
-                  <IconPlay size={14} />
-                  Jalankan
-                </Button>
-              )}
-              {session.status === 'active' && (
-                <Button
-                  variant="secondary"
-                  loading={restarting}
-                  onClick={() => void handleRestart()}
-                >
-                  <IconRotateCw size={15} />
-                  Mulai ulang
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                loading={deletingCreds}
-                onClick={() => setConfirmDeleteCreds(true)}
-              >
-                <IconKey size={15} />
-                Hapus kredensial
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => setChangePhoneOpen(true)}>
-                <IconEditOutline size={15} />
-                Ganti nomor
-              </Button>
-            </div>
           </section>
 
           <div className="tabs" role="tablist" aria-label="Bagian bot">
@@ -944,9 +959,9 @@ export default function SessionDetail() {
                   <p className="caption">Perubahan berlaku setelah bot dimulai ulang.</p>
                 </div>
 
-                <form className="card settings-form" onSubmit={handleSaveSettings} noValidate>
+                <form className="settings-form" onSubmit={handleSaveSettings} noValidate>
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Identitas bot</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--indigo" aria-hidden="true"><IconIdCard size={15} /></span>Identitas bot</legend>
                     {user?.plan === 'free' && (
                       <p className="notice notice--warning notice--with-icon">
                         <span className="notice__icon" aria-hidden="true">
@@ -1008,7 +1023,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Grup &amp; saluran</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--sky" aria-hidden="true"><IconUsers size={15} /></span>Grup &amp; saluran</legend>
                     <div className="settings-grid">
                       <Input
                         label="Link grup"
@@ -1039,7 +1054,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Auto</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--amber" aria-hidden="true"><IconZap size={15} /></span>Auto</legend>
 
                     <div className="auto-switch-row">
                       <div className="auto-switch-row__text">
@@ -1091,7 +1106,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Batasan</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--violet" aria-hidden="true"><IconSliders size={15} /></span>Batasan</legend>
 
                     <div className="auto-switch-row">
                       <div className="auto-switch-row__text">
@@ -1127,7 +1142,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Batas harian</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--emerald" aria-hidden="true"><IconGauge size={15} /></span>Batas harian</legend>
                     <div className="settings-grid">
                       <Input
                         label="Batas harian Free"
@@ -1151,7 +1166,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Paket premium pengguna bot</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--violet" aria-hidden="true"><IconSparkles size={15} /></span>Paket premium pengguna bot</legend>
                     <p className="settings-group__hint">
                       Dijual oleh bot kamu ke penggunanya, bukan paket Rexify.
                     </p>
@@ -1162,7 +1177,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Sewa bot ke pengguna</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--indigo" aria-hidden="true"><IconBot size={15} /></span>Sewa bot ke pengguna</legend>
                     {sewaLocked && (
                       <p className="notice notice--warning notice--with-icon">
                         <span className="notice__icon" aria-hidden="true">
@@ -1223,7 +1238,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">Pengecualian blokir tautan</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--emerald" aria-hidden="true"><IconShieldCheck size={15} /></span>Pengecualian blokir tautan</legend>
                     <div className="whitelist-section">
                       <span className="whitelist-label">Domain</span>
                       <WhitelistChipEditor
@@ -1245,7 +1260,7 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <fieldset className="settings-group">
-                    <legend className="settings-group__title">API keys</legend>
+                    <legend className="settings-group__title"><span className="settings-icon settings-icon--amber" aria-hidden="true"><IconKeyRound size={15} /></span>API keys</legend>
                     <p className="settings-group__hint">Kosongkan untuk pakai key default platform.</p>
                     <div className="settings-grid">
                       <SecretField
@@ -1289,7 +1304,8 @@ export default function SessionDetail() {
                   </fieldset>
 
                   <div className="settings-actions">
-                    <Button type="submit" loading={savingSettings}>
+                    <Button type="submit" className="btn--gradient" loading={savingSettings}>
+                      <IconSave size={15} />
                       Simpan pengaturan
                     </Button>
                   </div>
