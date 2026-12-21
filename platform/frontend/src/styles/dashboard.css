@@ -684,3 +684,63 @@
 .console-panel__search:focus {
   border-color: var(--color-primary);
 }
+
+/* KPI head + tinted Lucide icons (1:1 parity with redesign preview) */
+.stat-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-md);
+  flex: 0 0 24px;
+}
+
+.stat-icon--emerald {
+  color: var(--color-success);
+  background: var(--color-success-muted);
+}
+
+.stat-icon--indigo {
+  color: var(--color-primary);
+  background: var(--color-primary-muted);
+}
+
+.stat-icon--violet {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.14);
+}
+
+.stat-icon--sky {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.btn--gradient {
+  background: linear-gradient(135deg, var(--color-primary), #7c3aed) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.32);
+}
+
+.btn--gradient:hover {
+  filter: brightness(1.06);
+}
+
+.console-panel__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-card__btn-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

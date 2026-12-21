@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { IconRefresh, IconTerminal, IconTrash } from '../icons';
+import { IconPlay, IconRotateCw, IconSettings2, IconStop, IconTerminalOutline, IconTrashOutline } from '../icons';
 import Button from '../ui/Button';
 import StatusBadge from './StatusBadge';
 import type { Session } from '../../lib/types';
@@ -91,10 +91,12 @@ export default function SessionCard({
               onClick={() => onDisconnect(session)}
               loading={busy}
             >
+              <IconStop size={14} />
               Hentikan
             </Button>
           ) : (
             <Button size="sm" onClick={() => onConnect(session)} loading={busy}>
+              <IconPlay size={14} />
               Jalankan
             </Button>
           )}
@@ -108,7 +110,7 @@ export default function SessionCard({
               onClick={() => onRestart(session)}
               aria-label={`Mulai ulang bot ${session.label ?? session.id}`}
             >
-              <IconRefresh size={15} />
+              <IconRotateCw size={14} />
               <span className="session-card__restart-label">Mulai ulang</span>
             </Button>
           )}
@@ -120,11 +122,12 @@ export default function SessionCard({
             onClick={() => onToggleLog(session)}
             aria-expanded={logOpen}
           >
-            <IconTerminal size={15} />
+            <IconTerminalOutline size={14} />
             Log
           </Button>
 
-          <Link className="btn btn--ghost btn--sm" to={`/sessions/${session.id}`}>
+          <Link className="btn btn--ghost btn--sm session-card__btn-manage" to={`/sessions/${session.id}`}>
+            <IconSettings2 size={14} />
             Kelola
           </Link>
         </div>
@@ -135,7 +138,7 @@ export default function SessionCard({
           onClick={() => onDelete(session)}
           aria-label={`Hapus bot ${session.label ?? session.id}`}
         >
-          <IconTrash size={16} />
+          <IconTrashOutline size={15} />
         </button>
       </div>
     </article>

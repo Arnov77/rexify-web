@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { IconClose } from '../icons';
+import { IconCheck, IconClose, IconCopy, IconTerminalOutline } from '../icons';
 import { getToken } from '../../lib/api';
 import { parseAnsi, sliceSpans, stripAnsi, type AnsiSpan } from '../../lib/ansi';
 
@@ -227,7 +227,10 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
       <div className="console-panel__accent" aria-hidden="true" />
       <header className="console-panel__header">
         <div className="console-panel__title-group">
-          <span className="console-panel__title">Console</span>
+          <span className="console-panel__title">
+            <IconTerminalOutline size={14} />
+            Console
+          </span>
           <span
             className={
               status === 'open'
@@ -243,6 +246,7 @@ export default function ConsolePanel({ sessionId, onClose }: ConsolePanelProps) 
         <div className="console-panel__actions">
           {entries.length > 0 && (
             <button type="button" className="console-panel__btn" onClick={copyLogs}>
+              {copied ? <IconCheck size={12} /> : <IconCopy size={12} />}
               {copied ? 'Disalin' : 'Salin'}
             </button>
           )}

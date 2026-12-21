@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { IconClose, IconEdit, IconRefresh, IconTrash } from '../components/icons';
+import { IconArrowLeft, IconClose, IconEditOutline, IconKey, IconPalette, IconPlay, IconRotateCw, IconSliders, IconSparkles, IconStop, IconTerminalOutline } from '../components/icons';
 import AppLayout from '../components/layout/AppLayout';
 import AiSettingsEditor from '../components/session/AiSettingsEditor';
 import CustomizationEditor from '../components/session/CustomizationEditor';
@@ -193,7 +193,7 @@ function PremiumPackagesEditor({ packages, onChange }: PremiumPackagesEditorProp
                     aria-label={`Hapus paket ${pkg.label || pkg.id || index + 1}`}
                     onClick={() => remove(index)}
                   >
-                    <IconTrash size={16} />
+                    <IconKey size={15} />
                   </button>
                 </td>
               </tr>
@@ -302,7 +302,7 @@ function SewaPackagesEditor({ packages, onChange, disabled = false }: SewaPackag
                     disabled={disabled}
                     onClick={() => remove(index)}
                   >
-                    <IconTrash size={16} />
+                    <IconKey size={15} />
                   </button>
                 </td>
               </tr>
@@ -396,11 +396,11 @@ function WhitelistChipEditor({
   );
 }
 
-const TABS: { key: SessionTab; label: string }[] = [
-  { key: 'ai', label: 'AI' },
-  { key: 'plugin', label: 'Command' },
-  { key: 'tampilan', label: 'Tampilan' },
-  { key: 'settings', label: 'Pengaturan' },
+const TABS: { key: SessionTab; label: string; icon: ReactNode }[] = [
+  { key: 'ai', label: 'AI', icon: <IconSparkles size={14} /> },
+  { key: 'plugin', label: 'Command', icon: <IconTerminalOutline size={14} /> },
+  { key: 'tampilan', label: 'Tampilan', icon: <IconPalette size={14} /> },
+  { key: 'settings', label: 'Pengaturan', icon: <IconSliders size={14} /> },
 ];
 
 const dateFormat = new Intl.DateTimeFormat('id-ID', {
@@ -722,6 +722,7 @@ export default function SessionDetail() {
     >
       <p className="detail-back">
         <Link className="btn btn--ghost btn--sm" to="/">
+          <IconArrowLeft size={14} />
           Kembali ke dashboard
         </Link>
       </p>
@@ -743,11 +744,23 @@ export default function SessionDetail() {
         <>
           <section className="card detail-header">
             <div className="detail-header__main">
-              <div>
-                <h2 className="detail-header__name">{session.label ?? 'Bot tanpa nama'}</h2>
-                <p className="detail-header__phone mono">
-                  {session.phone_number ?? session.phone_number_input ?? 'Belum terhubung'}
-                </p>
+              <div className="detail-header__identity">
+                <span
+                  className={
+                    isRunning
+                      ? 'detail-header__avatar detail-header__avatar--active'
+                      : 'detail-header__avatar'
+                  }
+                  aria-hidden="true"
+                >
+                  {(session.label ?? session.phone_number ?? 'WA').slice(0, 2).toUpperCase()}
+                </span>
+                <div>
+                  <h2 className="detail-header__name">{session.label ?? 'Bot tanpa nama'}</h2>
+                  <p className="detail-header__phone mono">
+                    {session.phone_number ?? session.phone_number_input ?? 'Belum terhubung'}
+                  </p>
+                </div>
               </div>
               <StatusBadge status={session.status} />
             </div>
@@ -773,11 +786,13 @@ export default function SessionDetail() {
 
             <div className="detail-actions">
               {isRunning ? (
-                <Button variant="secondary" onClick={() => void handleDisconnect()} loading={busy}>
+                <Button variant="secondary" className="session-card__btn-stop" onClick={() => void handleDisconnect()} loading={busy}>
+                  <IconStop size={14} />
                   Hentikan
                 </Button>
               ) : (
                 <Button onClick={() => void handleConnect()} loading={busy}>
+                  <IconPlay size={14} />
                   Jalankan
                 </Button>
               )}
@@ -787,7 +802,7 @@ export default function SessionDetail() {
                   loading={restarting}
                   onClick={() => void handleRestart()}
                 >
-                  <IconRefresh size={16} />
+                  <IconRotateCw size={15} />
                   Mulai ulang
                 </Button>
               )}
@@ -797,11 +812,11 @@ export default function SessionDetail() {
                 loading={deletingCreds}
                 onClick={() => setConfirmDeleteCreds(true)}
               >
-                <IconTrash size={16} />
+                <IconKey size={15} />
                 Hapus kredensial
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setChangePhoneOpen(true)}>
-                <IconEdit size={16} />
+                <IconEditOutline size={15} />
                 Ganti nomor
               </Button>
             </div>
@@ -819,7 +834,8 @@ export default function SessionDetail() {
                 className={tab === item.key ? 'tab tab--active' : 'tab'}
                 onClick={() => setTab(item.key)}
               >
-                {item.label}
+                {item.icon}
+                <span>{item.label}</span>
               </button>
             ))}
           </div>

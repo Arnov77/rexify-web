@@ -9,7 +9,7 @@ import SessionCard from '../components/session/SessionCard';
 import Button from '../components/ui/Button';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { useToast } from '../components/ui/Toast';
-import { IconPlus } from '../components/icons';
+import { IconActivity, IconBot, IconCalendarClock, IconPlus, IconUsers } from '../components/icons';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
@@ -274,7 +274,12 @@ export default function Dashboard() {
       ) : (
         <div className="stat-cards">
           <div className="stat-card">
-            <span className="stat-card__label">Bot Online</span>
+            <div className="stat-card__head">
+              <span className="stat-card__label">Bot Online</span>
+              <span className="stat-icon stat-icon--emerald" aria-hidden="true">
+                <IconActivity size={14} />
+              </span>
+            </div>
             <span className="stat-card__value">
               {globalStats ? `${globalStats.botsActive}/${globalStats.botsTotal}` : '—'}
             </span>
@@ -285,7 +290,12 @@ export default function Dashboard() {
           </div>
 
           <div className="stat-card">
-            <span className="stat-card__label">Statistik</span>
+            <div className="stat-card__head">
+              <span className="stat-card__label">Statistik</span>
+              <span className="stat-icon stat-icon--indigo" aria-hidden="true">
+                <IconUsers size={14} />
+              </span>
+            </div>
             <span className="stat-card__value">
               {globalStats ? globalStats.userGroups.toLocaleString('id-ID') : '—'}
             </span>
@@ -293,7 +303,12 @@ export default function Dashboard() {
           </div>
 
           <div className="stat-card">
-            <span className="stat-card__label">Bot kamu</span>
+            <div className="stat-card__head">
+              <span className="stat-card__label">Bot kamu</span>
+              <span className="stat-icon stat-icon--violet" aria-hidden="true">
+                <IconBot size={14} />
+              </span>
+            </div>
             <span className="stat-card__value">
               {runningCount}/{quota} <span className="stat-card__unit">aktif</span>
             </span>
@@ -306,7 +321,12 @@ export default function Dashboard() {
           </div>
 
           <div className="stat-card">
-            <span className="stat-card__label">Masa aktif</span>
+            <div className="stat-card__head">
+              <span className="stat-card__label">Masa aktif</span>
+              <span className="stat-icon stat-icon--sky" aria-hidden="true">
+                <IconCalendarClock size={14} />
+              </span>
+            </div>
             <span className="stat-card__value stat-card__value--sm">
               {formatExpiry(user?.plan_expires_at ?? user?.trial_ends_at)}
             </span>
@@ -329,7 +349,7 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <Button size="sm" onClick={() => setAddOpen(true)}>
+          <Button size="sm" className="btn--gradient" onClick={() => setAddOpen(true)}>
             <IconPlus size={16} />
             Buat bot
           </Button>
