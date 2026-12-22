@@ -1,6 +1,7 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import Button from './ui/Button';
+import LogoLoader from './ui/LogoLoader';
 import '../styles/auth.css';
 
 export default function ProtectedRoute() {
@@ -9,8 +10,8 @@ export default function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="route-loading" role="status">
-        <p>Memuat dashboard…</p>
+      <div className="route-loading">
+        <LogoLoader size={88} />
       </div>
     );
   }

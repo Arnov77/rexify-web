@@ -1,0 +1,30 @@
+/* Loader animasi logo Rexify (WebM VP9 dengan alpha).
+   Video sudah di-crop ke bounding box logo dan berskala 224px, jadi tidak ada
+   ruang kosong di sekelilingnya. Alpha asli membuatnya menyatu di mode gelap
+   maupun terang. */
+
+.logo-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl) 0;
+}
+
+.logo-loader--full {
+  min-height: 40vh;
+}
+
+.logo-loader__video {
+  display: block;
+  object-fit: contain;
+  /* Sengaja tanpa background: alpha video harus memperlihatkan tema di baliknya. */
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Hormati preferensi pengguna: hentikan gerak, frame pertama tetap tampil. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader__video {
+    animation: none;
+  }
+}

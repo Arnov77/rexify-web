@@ -11,6 +11,7 @@ import { Link, useParams } from 'react-router-dom';
 import { IconArrowLeft, IconBot, IconClose, IconEditOutline, IconGauge, IconIdCard, IconKey, IconKeyRound, IconPalette, IconPlay, IconRotateCw, IconSave, IconShieldCheck, IconSliders, IconSparkles, IconStop, IconTerminalOutline, IconTrashOutline, IconUsers, IconZap } from '../components/icons';
 import AppLayout from '../components/layout/AppLayout';
 import AiSettingsEditor from '../components/session/AiSettingsEditor';
+import LogoLoader from '../components/ui/LogoLoader';
 import CustomizationEditor from '../components/session/CustomizationEditor';
 import CommandAudit from '../components/session/CommandAudit';
 import CommandList from '../components/session/CommandList';
@@ -737,9 +738,7 @@ export default function SessionDetail() {
       )}
 
       {loading ? (
-        <p className="caption" role="status">
-          Memuat bot…
-        </p>
+        <LogoLoader full />
       ) : session && config ? (
         <>
           <section className="card detail-header">
