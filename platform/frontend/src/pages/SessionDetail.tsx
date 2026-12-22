@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { IconArrowLeft, IconBot, IconClose, IconEditOutline, IconGauge, IconIdCard, IconKey, IconKeyRound, IconPalette, IconPlay, IconRotateCw, IconSave, IconShieldCheck, IconSliders, IconSparkles, IconStop, IconTerminalOutline, IconUsers, IconZap } from '../components/icons';
+import { IconArrowLeft, IconBot, IconClose, IconEditOutline, IconGauge, IconIdCard, IconKey, IconKeyRound, IconPalette, IconPlay, IconRotateCw, IconSave, IconShieldCheck, IconSliders, IconSparkles, IconStop, IconTerminalOutline, IconTrashOutline, IconUsers, IconZap } from '../components/icons';
 import AppLayout from '../components/layout/AppLayout';
 import AiSettingsEditor from '../components/session/AiSettingsEditor';
 import CustomizationEditor from '../components/session/CustomizationEditor';
@@ -193,7 +193,7 @@ function PremiumPackagesEditor({ packages, onChange }: PremiumPackagesEditorProp
                     aria-label={`Hapus paket ${pkg.label || pkg.id || index + 1}`}
                     onClick={() => remove(index)}
                   >
-                    <IconKey size={15} />
+                    <IconTrashOutline size={15} />
                   </button>
                 </td>
               </tr>
@@ -302,7 +302,7 @@ function SewaPackagesEditor({ packages, onChange, disabled = false }: SewaPackag
                     disabled={disabled}
                     onClick={() => remove(index)}
                   >
-                    <IconKey size={15} />
+                    <IconTrashOutline size={15} />
                   </button>
                 </td>
               </tr>
