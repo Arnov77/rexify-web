@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import Button from './Button';
 import { IconClose } from '../icons';
 import '../../styles/dialog.css';
@@ -41,7 +42,10 @@ export default function ConfirmDialog({
 
   if (!open) return null;
 
-  return (
+  // Portal ke <body>: kalau dialog dirender di dalam .bottom-nav (z-index 20 +
+  // backdrop-filter, keduanya membentuk stacking context), z-index 50 milik
+  // overlay terkunci di dalamnya dan modal tertimbun elemen lain.
+  return createPortal(
     <div className="dialog-overlay" role="presentation" onClick={onCancel}>
       <div
         className="dialog"
@@ -70,6 +74,7 @@ export default function ConfirmDialog({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
