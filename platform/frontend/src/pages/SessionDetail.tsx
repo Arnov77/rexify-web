@@ -11,7 +11,6 @@ import { Link, useParams } from 'react-router-dom';
 import { IconArrowLeft, IconBot, IconClose, IconEditOutline, IconGauge, IconIdCard, IconKey, IconKeyRound, IconPalette, IconPlay, IconRotateCw, IconSave, IconShieldCheck, IconSliders, IconSparkles, IconStop, IconTerminalOutline, IconTrashOutline, IconUsers, IconZap } from '../components/icons';
 import AppLayout from '../components/layout/AppLayout';
 import AiSettingsEditor from '../components/session/AiSettingsEditor';
-import LogoLoader from '../components/ui/LogoLoader';
 import CustomizationEditor from '../components/session/CustomizationEditor';
 import CommandAudit from '../components/session/CommandAudit';
 import CommandList from '../components/session/CommandList';
@@ -707,7 +706,7 @@ export default function SessionDetail() {
 
   return (
     <AppLayout
-      title={loading ? 'Memuat…' : session?.label ?? 'Bot tanpa nama'}
+      title={session?.label ?? (loading ? '' : 'Bot tanpa nama')}
       userEmail={user?.email ?? ''}
       plan={user?.plan ?? 'free'}
       trialEndsAt={user?.trial_ends_at ?? null}
@@ -738,7 +737,27 @@ export default function SessionDetail() {
       )}
 
       {loading ? (
-        <LogoLoader full />
+        <div className="detail-skeleton" role="status" aria-label="Memuat bot">
+          <div className="detail-skeleton__header">
+            <span className="skel skel--avatar" aria-hidden="true" />
+            <div className="detail-skeleton__identity">
+              <span className="skel skel--lg" aria-hidden="true" />
+              <span className="skel skel--sm" aria-hidden="true" />
+            </div>
+            <span className="skel skel--badge" aria-hidden="true" />
+          </div>
+          <div className="detail-skeleton__tabs">
+            {[0, 1, 2, 3].map((i) => (
+              <span className="skel skel--tab" key={i} aria-hidden="true" />
+            ))}
+          </div>
+          <div className="detail-skeleton__card">
+            <span className="skel skel--md" aria-hidden="true" />
+            <span className="skel skel--sm" aria-hidden="true" />
+            <span className="skel skel--md" aria-hidden="true" />
+            <span className="skel skel--sm" aria-hidden="true" />
+          </div>
+        </div>
       ) : session && config ? (
         <>
           <section className="card detail-header">

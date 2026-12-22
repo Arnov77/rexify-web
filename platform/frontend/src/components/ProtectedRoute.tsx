@@ -11,7 +11,7 @@ export default function ProtectedRoute() {
   if (loading) {
     return (
       <div className="route-loading">
-        <LogoLoader size={88} />
+        <LogoLoader size={64} />
       </div>
     );
   }

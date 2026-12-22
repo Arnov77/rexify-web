@@ -1840,3 +1840,51 @@
   padding-top: 8px;
   border-top: 0;
 }
+
+
+/* Skeleton halaman kelola bot: meniru susunan header + tab + kartu supaya
+   tata letak tidak melompat saat data selesai dimuat. */
+.detail-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.detail-skeleton__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+  padding: var(--space-base);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.detail-skeleton__identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detail-skeleton__tabs {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.skel--tab {
+  height: 34px;
+  flex: 1;
+  border-radius: var(--radius-md, 8px);
+}
+
+.detail-skeleton__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
